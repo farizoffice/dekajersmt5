@@ -1,0 +1,1673 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SiAkad Analytics — Dashboard Perkembangan Akademik Siswa</title>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet" />
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            brand: {
+              50: '#eef2ff',
+              100: '#e0e7ff',
+              500: '#6366f1',
+              600: '#4f46e5',
+              700: '#4338ca',
+              900: '#312e81',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <!-- Lucide Icons CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-slate-100 text-slate-800 font-sans antialiased selection:bg-indigo-100 selection:text-indigo-700">
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebar-backdrop" class="fixed inset-0 z-30 bg-slate-900/50 backdrop-blur-sm hidden lg:hidden transition-opacity" onclick="toggleSidebar(false)"></div>
+
+  <div class="flex min-h-screen">
+    <!-- Left Sidebar (DashboardPack Dark Slate Style) -->
+    <aside id="sidebar" class="fixed inset-y-0 left-0 z-40 w-64 bg-slate-900 text-slate-300 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200 ease-in-out shadow-xl">
+      <!-- Brand Logo -->
+      <div class="h-16 flex items-center justify-between px-6 border-b border-slate-800 bg-slate-950/40">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-indigo-600 flex items-center justify-center text-white shadow-lg shadow-indigo-600/30">
+            <i data-lucide="graduation-cap" class="w-5 h-5"></i>
+          </div>
+          <div>
+            <h1 class="text-white font-bold text-base leading-tight tracking-tight">SiAkad<span class="text-indigo-400">Pro</span></h1>
+            <p class="text-[11px] text-slate-400 font-medium">Analitik Akademik</p>
+          </div>
+        </div>
+        <button onclick="toggleSidebar(false)" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+          <i data-lucide="x" class="w-5 h-5"></i>
+        </button>
+      </div>
+
+      <!-- Navigation Links -->
+      <nav class="flex-1 px-4 py-6 space-y-1.5 overflow-y-auto">
+        <p class="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-2">Menu Utama</p>
+        
+        <button onclick="switchView('home')" id="nav-home" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all bg-indigo-600 text-white shadow-md shadow-indigo-600/20">
+          <i data-lucide="layout-dashboard" class="w-4 h-4"></i>
+          <span>Ringkasan Kelas</span>
+        </button>
+
+        <button onclick="switchView('student')" id="nav-student" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-300 hover:bg-slate-800 hover:text-white">
+          <i data-lucide="user-check" class="w-4 h-4"></i>
+          <span>Detail Siswa</span>
+        </button>
+
+        <button onclick="switchView('subjects')" id="nav-subjects" class="w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-300 hover:bg-slate-800 hover:text-white">
+          <i data-lucide="book-open" class="w-4 h-4"></i>
+          <span>Analisis Mapel</span>
+        </button>
+
+        <div class="pt-6 mt-6 border-t border-slate-800">
+          <p class="px-3 text-[11px] font-semibold uppercase tracking-wider text-slate-500 mb-3">Info Dataset</p>
+          <div class="bg-slate-800/70 rounded-xl p-3.5 space-y-2 border border-slate-700/50">
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-slate-400">Total Siswa</span>
+              <span class="font-semibold text-white">34 Siswa</span>
+            </div>
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-slate-400">Periode Data</span>
+              <span class="font-semibold text-indigo-400">Sem 3 – Sem 5</span>
+            </div>
+            <div class="flex items-center justify-between text-xs">
+              <span class="text-slate-400">Total Rekaman</span>
+              <span class="font-semibold text-emerald-400">102 Baris</span>
+            </div>
+          </div>
+        </div>
+      </nav>
+
+      <!-- Footer Sidebar -->
+      <div class="p-4 border-t border-slate-800 text-xs text-slate-500 text-center">
+        &copy; 2026 SiAkadPro Dashboard
+      </div>
+    </aside>
+
+    <!-- Main Content Wrapper -->
+    <div class="flex-1 flex flex-col lg:pl-64 min-w-0">
+      <!-- Top Header Bar -->
+      <header class="sticky top-0 z-20 h-16 bg-white/95 backdrop-blur border-b border-slate-200 px-4 sm:px-6 flex items-center justify-between gap-3 shadow-sm">
+        <div class="flex items-center gap-3 min-w-0">
+          <button onclick="toggleSidebar(true)" class="lg:hidden p-2 rounded-xl text-slate-600 hover:bg-slate-100 focus:outline-none">
+            <i data-lucide="menu" class="w-5 h-5"></i>
+          </button>
+          <div class="truncate">
+            <h2 id="page-title" class="text-base sm:text-lg font-bold text-slate-800 truncate">Ringkasan Kelas</h2>
+            <p id="page-subtitle" class="text-xs text-slate-500 hidden sm:block">Statistik performa akademik dan perangkingan siswa</p>
+          </div>
+        </div>
+
+        <!-- Right Controls: Quick Search & Semester Switcher -->
+        <div class="flex items-center gap-2 sm:gap-3">
+          <!-- Quick Student Search -->
+          <div class="relative hidden md:block w-56 lg:w-64">
+            <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+            <input type="text" id="quick-search-input" placeholder="Cari siswa cepat..." autocomplete="off"
+              class="w-full pl-9 pr-3 py-2 text-xs sm:text-sm bg-slate-100 border border-transparent focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 rounded-xl outline-none transition-all" />
+            <div id="quick-search-results" class="absolute right-0 mt-1.5 w-full bg-white rounded-xl shadow-xl border border-slate-200 max-h-64 overflow-y-auto hidden z-50"></div>
+          </div>
+
+          <!-- Global Semester Selector -->
+          <div class="flex items-center bg-slate-100 p-1 rounded-xl border border-slate-200">
+            <button onclick="setGlobalSemester(3)" id="sem-btn-3" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900">Sem 3</button>
+            <button onclick="setGlobalSemester(4)" id="sem-btn-4" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900">Sem 4</button>
+            <button onclick="setGlobalSemester(5)" id="sem-btn-5" class="px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-indigo-600 text-white shadow-sm">Sem 5</button>
+          </div>
+        </div>
+      </header>
+
+      <!-- Main Content Container -->
+      <main class="flex-1 p-4 sm:p-6 max-w-7xl w-full mx-auto space-y-6">
+
+        <!-- =========================================================
+             VIEW 1: RINGKASAN KELAS (HOME)
+        ========================================================== -->
+        <section id="view-home" class="space-y-6">
+          <!-- Info Banner for Semester 5 -->
+          <div id="sem5-info-banner" class="bg-indigo-50 border border-indigo-200 rounded-xl p-4 flex items-start gap-3">
+            <div class="p-2 bg-indigo-100 text-indigo-600 rounded-lg shrink-0 mt-0.5">
+              <i data-lucide="info" class="w-4 h-4"></i>
+            </div>
+            <div class="text-xs sm:text-sm text-indigo-900">
+              <span class="font-semibold">Catatan Semester 5:</span> Pada Semester 5 terdapat <strong>9 mata pelajaran aktif</strong> (PJODK dan Sejarah tidak diajarkan di Semester 5), sedangkan Semester 3 &amp; 4 memiliki <strong>11 mata pelajaran</strong>. Gunakan metrik <strong>Rata-rata Nilai Mapel</strong> untuk perbandingan performa yang paling adil antar semester.
+            </div>
+          </div>
+
+          <!-- KPI Cards Grid -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
+            <!-- KPI 1: Total Nilai Kelas -->
+            <div class="bg-white rounded-xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Total Nilai Kelas</span>
+                <div class="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                  <i data-lucide="sigma" class="w-5 h-5"></i>
+                </div>
+              </div>
+              <div id="kpi-class-total" class="text-2xl sm:text-3xl font-extrabold text-slate-800 tracking-tight">-</div>
+              <div id="kpi-class-total-diff" class="mt-2 flex items-center gap-1.5 text-xs font-medium"></div>
+              <p id="kpi-class-total-note" class="mt-1.5 text-[11px] text-slate-400"></p>
+            </div>
+
+            <!-- KPI 2: Rata-rata Nilai Mapel Kelas -->
+            <div class="bg-white rounded-xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Rata-rata Mapel Kelas</span>
+                <div class="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                  <i data-lucide="trending-up" class="w-5 h-5"></i>
+                </div>
+              </div>
+              <div id="kpi-class-avg-subject" class="text-2xl sm:text-3xl font-extrabold text-slate-800 tracking-tight">-</div>
+              <div id="kpi-class-avg-subject-diff" class="mt-2 flex items-center gap-1.5 text-xs font-medium"></div>
+              <p class="mt-1.5 text-[11px] text-slate-400">Rata-rata per mapel aktif (metrik paling adil)</p>
+            </div>
+
+            <!-- KPI 3: Rata-rata Total Nilai Siswa -->
+            <div class="bg-white rounded-xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Rata-rata Total Siswa</span>
+                <div class="w-9 h-9 rounded-xl bg-sky-50 text-sky-600 flex items-center justify-center">
+                  <i data-lucide="users" class="w-5 h-5"></i>
+                </div>
+              </div>
+              <div id="kpi-student-avg-total" class="text-2xl sm:text-3xl font-extrabold text-slate-800 tracking-tight">-</div>
+              <div id="kpi-student-avg-total-diff" class="mt-2 flex items-center gap-1.5 text-xs font-medium"></div>
+              <p class="mt-1.5 text-[11px] text-slate-400">Dari total 34 siswa di kelas</p>
+            </div>
+
+            <!-- KPI 4: Juara Kelas & Most Improved -->
+            <div class="bg-white rounded-xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Sorotan Prestasi</span>
+                <div class="w-9 h-9 rounded-xl bg-amber-50 text-amber-500 flex items-center justify-center">
+                  <i data-lucide="trophy" class="w-5 h-5"></i>
+                </div>
+              </div>
+              <div class="space-y-2.5">
+                <div class="cursor-pointer group" id="kpi-rank1-box">
+                  <span class="text-[11px] font-semibold text-amber-600 uppercase">Peringkat #1</span>
+                  <div id="kpi-rank1-name" class="text-sm font-bold text-slate-800 group-hover:text-indigo-600 truncate transition-colors">-</div>
+                  <div id="kpi-rank1-score" class="text-xs text-slate-500">-</div>
+                </div>
+                <div class="pt-2 border-t border-slate-100 cursor-pointer group" id="kpi-improved-box">
+                  <span class="text-[11px] font-semibold text-emerald-600 uppercase">Lonjakan Tertinggi</span>
+                  <div id="kpi-improved-name" class="text-sm font-bold text-slate-800 group-hover:text-indigo-600 truncate transition-colors">-</div>
+                  <div id="kpi-improved-diff" class="text-xs text-slate-500">-</div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Charts Row -->
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-5">
+            <!-- Bar Chart: Subject Averages -->
+            <div class="lg:col-span-2 bg-white rounded-xl p-5 border border-slate-200/80 shadow-sm flex flex-col">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <div>
+                  <h3 class="text-base font-bold text-slate-800">Rata-rata Nilai per Mata Pelajaran</h3>
+                  <p id="chart-subject-subtitle" class="text-xs text-slate-500">Perbandingan Semester 5 vs Semester 4</p>
+                </div>
+              </div>
+              <div class="relative h-72 w-full">
+                <canvas id="homeSubjectChart"></canvas>
+              </div>
+            </div>
+
+            <!-- Line Chart: Class Trend Sem 3 -> 4 -> 5 -->
+            <div class="bg-white rounded-xl p-5 border border-slate-200/80 shadow-sm flex flex-col">
+              <div class="mb-4">
+                <h3 class="text-base font-bold text-slate-800">Tren Rata-rata Mapel Kelas</h3>
+                <p class="text-xs text-slate-500">Perkembangan Semester 3 hingga 5</p>
+              </div>
+              <div class="relative h-72 w-full">
+                <canvas id="homeTrendChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Ranking Table Card -->
+          <div class="bg-white rounded-xl border border-slate-200/80 shadow-sm overflow-hidden">
+            <div class="p-5 border-b border-slate-200 flex flex-col md:flex-row md:items-center justify-between gap-4">
+              <div>
+                <h3 class="text-base font-bold text-slate-800">Daftar Perangkingan Siswa</h3>
+                <p id="table-rank-subtitle" class="text-xs text-slate-500">Klik baris atau tombol Detail untuk melihat analisis lengkap siswa</p>
+              </div>
+
+              <!-- Filters & Search -->
+              <div class="flex flex-wrap items-center gap-2.5">
+                <div class="relative flex-1 sm:flex-none sm:w-52">
+                  <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
+                  <input type="text" id="rank-search" placeholder="Cari nama siswa..." oninput="renderRankingTable()"
+                    class="w-full pl-9 pr-3 py-2 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none" />
+                </div>
+
+                <select id="rank-filter" onchange="renderRankingTable()"
+                  class="px-3 py-2 text-xs font-medium bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-indigo-500 outline-none">
+                  <option value="all">Semua Siswa</option>
+                  <option value="top10">Top 10 Besar</option>
+                  <option value="up">Peringkat Naik</option>
+                  <option value="down">Peringkat Turun</option>
+                </select>
+
+                <select id="rank-sort" onchange="renderRankingTable()"
+                  class="px-3 py-2 text-xs font-medium bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:border-indigo-500 outline-none">
+                  <option value="rank-asc">Urut: Peringkat (1–34)</option>
+                  <option value="name-asc">Urut: Nama (A–Z)</option>
+                  <option value="total-desc">Urut: Total Nilai Tertinggi</option>
+                  <option value="change-desc">Urut: Lonjakan Rank Tertinggi</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50/80 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                    <th class="py-3.5 px-4 w-20 text-center">Rank</th>
+                    <th class="py-3.5 px-4 w-32 text-center">Perubahan</th>
+                    <th class="py-3.5 px-4">Nama Siswa</th>
+                    <th class="py-3.5 px-4 text-right">Total Nilai</th>
+                    <th class="py-3.5 px-4 text-right">Rata-rata Mapel</th>
+                    <th class="py-3.5 px-4 text-center w-32">Aksi</th>
+                  </tr>
+                </thead>
+                <tbody id="ranking-table-body" class="divide-y divide-slate-100 text-sm">
+                  <!-- Populated by JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- =========================================================
+             VIEW 2: DETAIL & PERKEMBANGAN SISWA
+        ========================================================== -->
+        <section id="view-student" class="hidden space-y-6">
+          <!-- Student & Comparison Selector Bar -->
+          <div class="bg-white rounded-xl p-4 sm:p-5 border border-slate-200/80 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+            <div class="flex items-center gap-3.5 flex-1">
+              <div id="student-avatar" class="w-12 h-12 rounded-2xl bg-indigo-600 text-white font-bold text-lg flex items-center justify-center shadow-md shadow-indigo-600/20 shrink-0">
+                SQ
+              </div>
+              <div class="flex-1 min-w-0">
+                <label for="student-select" class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Pilih Siswa</label>
+                <select id="student-select" onchange="onStudentSelectChange()"
+                  class="w-full max-w-md text-sm sm:text-base font-bold text-slate-800 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 focus:bg-white focus:border-indigo-500 focus:ring-2 focus:ring-indigo-100 outline-none">
+                </select>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-3 pt-3 lg:pt-0 border-t lg:border-t-0 border-slate-100">
+              <div>
+                <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Semester Aktif</label>
+                <select id="student-sem-active" onchange="renderStudentDetail()"
+                  class="text-xs sm:text-sm font-semibold text-indigo-700 bg-indigo-50 border border-indigo-200 rounded-xl px-3 py-2 outline-none">
+                  <option value="5">Semester 5</option>
+                  <option value="4">Semester 4</option>
+                  <option value="3">Semester 3</option>
+                </select>
+              </div>
+              <div class="text-slate-400 self-end pb-2.5 text-xs font-bold">VS</div>
+              <div>
+                <label class="block text-[11px] font-semibold uppercase tracking-wider text-slate-400 mb-1">Pembanding</label>
+                <select id="student-sem-compare" onchange="renderStudentDetail()"
+                  class="text-xs sm:text-sm font-semibold text-slate-700 bg-slate-50 border border-slate-200 rounded-xl px-3 py-2 outline-none">
+                  <option value="4">Semester 4</option>
+                  <option value="3">Semester 3</option>
+                  <option value="5">Semester 5</option>
+                  <option value="none">Tanpa Pembanding</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <!-- Student KPI Cards -->
+          <div class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
+            <!-- Rank & Change -->
+            <div class="bg-white rounded-xl p-5 border border-slate-200/80 shadow-sm">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Peringkat Kelas</span>
+                <div class="w-8 h-8 rounded-lg bg-amber-50 text-amber-600 flex items-center justify-center">
+                  <i data-lucide="award" class="w-4 h-4"></i>
+                </div>
+              </div>
+              <div id="sd-rank" class="text-3xl font-extrabold text-slate-800">#1</div>
+              <div id="sd-rank-change" class="mt-2 text-xs font-medium"></div>
+            </div>
+
+            <!-- Avg vs Class Avg -->
+            <div class="bg-white rounded-xl p-5 border border-slate-200/80 shadow-sm">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold uppercase tracking-wider text-slate-500">Rata-rata Mapel</span>
+                <div class="w-8 h-8 rounded-lg bg-indigo-50 text-indigo-600 flex items-center justify-center">
+                  <i data-lucide="bar-chart-3" class="w-4 h-4"></i>
+                </div>
+              </div>
+              <div class="flex items-baseline gap-2">
+                <span id="sd-avg" class="text-3xl font-extrabold text-slate-800">89.8</span>
+                <span id="sd-total-pill" class="text-xs font-semibold px-2 py-0.5 rounded-full bg-slate-100 text-slate-600">Total: 808</span>
+              </div>
+              <div id="sd-avg-vs-class" class="mt-2 text-xs font-medium"></div>
+            </div>
+
+            <!-- Most Improved Subject -->
+            <div class="bg-white rounded-xl p-5 border border-slate-200/80 shadow-sm">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold uppercase tracking-wider text-emerald-600">Naik Paling Signifikan</span>
+                <div class="w-8 h-8 rounded-lg bg-emerald-50 text-emerald-600 flex items-center justify-center">
+                  <i data-lucide="arrow-up-right" class="w-4 h-4"></i>
+                </div>
+              </div>
+              <div id="sd-up-subject" class="text-lg font-bold text-slate-800 truncate">-</div>
+              <div id="sd-up-detail" class="mt-1.5 text-xs text-slate-500">-</div>
+            </div>
+
+            <!-- Most Dropped Subject -->
+            <div class="bg-white rounded-xl p-5 border border-slate-200/80 shadow-sm">
+              <div class="flex items-center justify-between mb-2">
+                <span class="text-xs font-semibold uppercase tracking-wider text-rose-600">Turun Paling Signifikan</span>
+                <div class="w-8 h-8 rounded-lg bg-rose-50 text-rose-600 flex items-center justify-center">
+                  <i data-lucide="arrow-down-right" class="w-4 h-4"></i>
+                </div>
+              </div>
+              <div id="sd-down-subject" class="text-lg font-bold text-slate-800 truncate">-</div>
+              <div id="sd-down-detail" class="mt-1.5 text-xs text-slate-500">-</div>
+            </div>
+          </div>
+
+          <!-- Subject Score Change Summary (Naik / Tetap / Turun) -->
+          <div class="bg-white rounded-xl p-5 border border-slate-200/80 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h3 class="text-sm sm:text-base font-bold text-slate-800">Ringkasan Perubahan Nilai Mapel</h3>
+                <p id="sd-change-summary-subtitle" class="text-xs text-slate-500">Perbandingan terhadap semester pembanding</p>
+              </div>
+              <span id="sd-compared-total-badge" class="inline-flex items-center px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-slate-100 text-slate-600">
+                0 Mapel Dibandingkan
+              </span>
+            </div>
+
+            <!-- Proportion Bar -->
+            <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden flex">
+              <div id="sd-bar-up" class="bg-emerald-500 h-full transition-all duration-500" style="width: 0%"></div>
+              <div id="sd-bar-same" class="bg-slate-400 h-full transition-all duration-500" style="width: 0%"></div>
+              <div id="sd-bar-down" class="bg-rose-500 h-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+
+            <!-- 3 Summary Boxes -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              <!-- Naik -->
+              <div class="rounded-xl p-3.5 bg-emerald-50/70 border border-emerald-200/70 flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 text-xs font-semibold text-emerald-700 uppercase">
+                    <i data-lucide="trending-up" class="w-3.5 h-3.5 shrink-0"></i>
+                    <span>Nilai Naik</span>
+                  </div>
+                  <p id="sd-list-up" class="mt-1.5 text-[11px] text-emerald-800/80 truncate" title="">-</p>
+                </div>
+                <span id="sd-count-up" class="text-2xl font-extrabold text-emerald-700 shrink-0">0</span>
+              </div>
+
+              <!-- Tetap -->
+              <div class="rounded-xl p-3.5 bg-slate-50 border border-slate-200 flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 text-xs font-semibold text-slate-600 uppercase">
+                    <i data-lucide="minus" class="w-3.5 h-3.5 shrink-0"></i>
+                    <span>Nilai Tetap</span>
+                  </div>
+                  <p id="sd-list-same" class="mt-1.5 text-[11px] text-slate-500 truncate" title="">-</p>
+                </div>
+                <span id="sd-count-same" class="text-2xl font-extrabold text-slate-700 shrink-0">0</span>
+              </div>
+
+              <!-- Kurang / Turun -->
+              <div class="rounded-xl p-3.5 bg-rose-50/70 border border-rose-200/70 flex items-start justify-between gap-3">
+                <div class="min-w-0">
+                  <div class="flex items-center gap-1.5 text-xs font-semibold text-rose-700 uppercase">
+                    <i data-lucide="trending-down" class="w-3.5 h-3.5 shrink-0"></i>
+                    <span>Nilai Kurang (Turun)</span>
+                  </div>
+                  <p id="sd-list-down" class="mt-1.5 text-[11px] text-rose-800/80 truncate" title="">-</p>
+                </div>
+                <span id="sd-count-down" class="text-2xl font-extrabold text-rose-700 shrink-0">0</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Best & Needs Attention Highlights -->
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-emerald-50/70 border border-emerald-200/80 rounded-xl p-4 flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                  <i data-lucide="star" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <p class="text-xs font-semibold text-emerald-700 uppercase">Mapel Terbaik Semester Ini</p>
+                  <p id="sd-best-subject" class="text-sm sm:text-base font-bold text-slate-800">-</p>
+                </div>
+              </div>
+              <span id="sd-best-score" class="text-xl font-extrabold text-emerald-700 bg-white px-3 py-1 rounded-xl border border-emerald-200 shadow-sm">-</span>
+            </div>
+
+            <div class="bg-amber-50/70 border border-amber-200/80 rounded-xl p-4 flex items-center justify-between">
+              <div class="flex items-center gap-3">
+                <div class="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0">
+                  <i data-lucide="alert-circle" class="w-5 h-5"></i>
+                </div>
+                <div>
+                  <p class="text-xs font-semibold text-amber-700 uppercase">Perlu Perhatian (Nilai Terendah)</p>
+                  <p id="sd-low-subject" class="text-sm sm:text-base font-bold text-slate-800">-</p>
+                </div>
+              </div>
+              <span id="sd-low-score" class="text-xl font-extrabold text-amber-700 bg-white px-3 py-1 rounded-xl border border-amber-200 shadow-sm">-</span>
+            </div>
+          </div>
+
+          <!-- Student Charts -->
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            <!-- NEW: Average Score Trend Chart (Sem 3 -> 4 -> 5) -->
+            <div class="bg-white rounded-xl p-5 border border-slate-200/80 shadow-sm flex flex-col">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <div>
+                  <h3 class="text-base font-bold text-slate-800">Tren Rata-Rata Nilai Siswa</h3>
+                  <p class="text-xs text-slate-500">Perbandingan rata-rata nilai siswa vs rata-rata kelas (Sem 3 – 5)</p>
+                </div>
+                <span class="inline-flex items-center px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-indigo-50 text-indigo-700 border border-indigo-100">
+                  Skala 0–100
+                </span>
+              </div>
+              <div class="relative h-72 w-full">
+                <canvas id="studentAvgTrendChart"></canvas>
+              </div>
+            </div>
+
+            <!-- Rank Trend Chart -->
+            <div class="bg-white rounded-xl p-5 border border-slate-200/80 shadow-sm flex flex-col">
+              <div class="mb-4">
+                <h3 class="text-base font-bold text-slate-800">Tren Peringkat Siswa</h3>
+                <p class="text-xs text-slate-500">Semester 3 → 4 → 5 (Rank 1 di atas)</p>
+              </div>
+              <div class="relative h-72 w-full">
+                <canvas id="studentRankChart"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Subject Comparison Chart (Bar / Radar Toggle) -->
+          <div class="bg-white rounded-xl p-5 border border-slate-200/80 shadow-sm flex flex-col">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div>
+                <h3 class="text-base font-bold text-slate-800">Perbandingan Nilai per Mata Pelajaran</h3>
+                <p class="text-xs text-slate-500">Nilai Siswa vs Rata-rata Kelas vs Semester Pembanding</p>
+              </div>
+              <div class="flex items-center bg-slate-100 p-1 rounded-lg border border-slate-200">
+                <button onclick="setStudentChartType('bar')" id="chart-type-bar" class="px-2.5 py-1 rounded-md text-xs font-semibold bg-white text-indigo-600 shadow-sm">Bar</button>
+                <button onclick="setStudentChartType('radar')" id="chart-type-radar" class="px-2.5 py-1 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-900">Radar</button>
+              </div>
+            </div>
+            <div class="relative h-72 w-full">
+              <canvas id="studentSubjectChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Detailed Subject Table -->
+          <div class="bg-white rounded-xl border border-slate-200/80 shadow-sm overflow-hidden">
+            <div class="p-5 border-b border-slate-200">
+              <h3 class="text-base font-bold text-slate-800">Rincian Nilai per Mata Pelajaran</h3>
+              <p class="text-xs text-slate-500">Perbandingan lengkap seluruh 11 mata pelajaran dengan semester pembanding dan rata-rata kelas</p>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-left border-collapse">
+                <thead>
+                  <tr class="bg-slate-50/80 border-b border-slate-200 text-[11px] font-semibold uppercase tracking-wider text-slate-500">
+                    <th class="py-3.5 px-4">Mata Pelajaran</th>
+                    <th class="py-3.5 px-4 text-center" id="th-sem-active">Sem 5</th>
+                    <th class="py-3.5 px-4 text-center" id="th-sem-compare">Sem 4</th>
+                    <th class="py-3.5 px-4 text-center">Selisih</th>
+                    <th class="py-3.5 px-4 text-center">Rata-rata Kelas</th>
+                    <th class="py-3.5 px-4 text-center">Status vs Kelas</th>
+                  </tr>
+                </thead>
+                <tbody id="student-subject-tbody" class="divide-y divide-slate-100 text-sm">
+                  <!-- Populated by JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- =========================================================
+             VIEW 3: ANALISIS MATA PELAJARAN
+        ========================================================== -->
+        <section id="view-subjects" class="hidden space-y-6">
+          <div class="bg-white rounded-xl p-5 border border-slate-200/80 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h3 class="text-base font-bold text-slate-800">Analisis Statistik Mata Pelajaran</h3>
+              <p id="subjects-view-subtitle" class="text-xs text-slate-500">Nilai tertinggi, terendah, rata-rata, dan peraih nilai terbaik pada Semester 5</p>
+            </div>
+            <span id="subjects-active-badge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-indigo-50 text-indigo-700 text-xs font-semibold border border-indigo-100 w-fit">
+              <i data-lucide="layers" class="w-3.5 h-3.5"></i>
+              <span>9 Mapel Aktif</span>
+            </span>
+          </div>
+
+          <div id="subjects-grid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-5">
+            <!-- Populated by JS -->
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       JAVASCRIPT: EMBEDDED JSON DATA & APPLICATION LOGIC
+  ========================================================== -->
+  <script>
+    // 1. METADATA MATA PELAJARAN
+    const SUBJECTS = [
+      { key: 'PAIDBP', name: 'Pendidikan Agama Islam & BP' },
+      { key: 'PP',     name: 'Pendidikan Pancasila' },
+      { key: 'BInd',   name: 'Bahasa Indonesia' },
+      { key: 'PJODK',  name: 'Pendidikan Jasmani & OR' },
+      { key: 'S',      name: 'Sejarah' },
+      { key: 'MLBD',   name: 'Muatan Lokal Bahasa Daerah' },
+      { key: 'MU',     name: 'Matematika Umum' },
+      { key: 'BI',     name: 'Bahasa Inggris' },
+      { key: 'TKDJ',   name: 'Konsentrasi Keahlian (TKDJ)' },
+      { key: 'KIDK',   name: 'Konsentrasi Keahlian (KIDK)' },
+      { key: 'MAPIL',  name: 'Mata Pelajaran Pilihan' }
+    ];
+
+    // 2. BASIS DATA JSON ASLI (102 BARIS LENGKAP: SEMESTER 3, 4, DAN 5)
+    const RAW_DATA = [
+      // --- SEMESTER 3 (1 - 34) ---
+      { no: 1, nama: "Mohammad Adib Kharomi", semester: 3, PAIDBP: 87, PP: 89, BInd: 85, PJODK: 87, S: 89, MLBD: 85, MU: 78, BI: 80, TKDJ: 80, KIDK: 92, MAPIL: 82, TOTAL: 934, RANK: 23 },
+      { no: 2, nama: "MOHAMMAD AFIFUDIN", semester: 3, PAIDBP: 89, PP: 84, BInd: 86, PJODK: 91, S: 86, MLBD: 84, MU: 85, BI: 85, TKDJ: 78, KIDK: 92, MAPIL: 75, TOTAL: 935, RANK: 22 },
+      { no: 3, nama: "MUHAMAD ADITIA ROMADHON", semester: 3, PAIDBP: 87, PP: 82, BInd: 85, PJODK: 91, S: 89, MLBD: 83, MU: 95, BI: 90, TKDJ: 87, KIDK: 94, MAPIL: 84, TOTAL: 967, RANK: 7 },
+      { no: 4, nama: "Muhammad Affa Yubarik", semester: 3, PAIDBP: 84, PP: 80, BInd: 80, PJODK: 93, S: 79, MLBD: 83, MU: 77, BI: 89, TKDJ: 89, KIDK: 92, MAPIL: 84, TOTAL: 930, RANK: 27 },
+      { no: 5, nama: "Muhammad Rizqi", semester: 3, PAIDBP: 91, PP: 92, BInd: 85, PJODK: 91, S: 89, MLBD: 84, MU: 93, BI: 90, TKDJ: 92, KIDK: 93, MAPIL: 86, TOTAL: 986, RANK: 2 },
+      { no: 6, nama: "Najwa Natasya Yuniar", semester: 3, PAIDBP: 84, PP: 83, BInd: 79, PJODK: 87, S: 86, MLBD: 85, MU: 79, BI: 90, TKDJ: 81, KIDK: 92, MAPIL: 84, TOTAL: 930, RANK: 28 },
+      { no: 7, nama: "NOVITA AYU LESTARI", semester: 3, PAIDBP: 90, PP: 90, BInd: 87, PJODK: 92, S: 85, MLBD: 84, MU: 89, BI: 89, TKDJ: 82, KIDK: 93, MAPIL: 84, TOTAL: 965, RANK: 8 },
+      { no: 8, nama: "NUR AFIFAH", semester: 3, PAIDBP: 86, PP: 81, BInd: 88, PJODK: 86, S: 83, MLBD: 83, MU: 78, BI: 80, TKDJ: 81, KIDK: 92, MAPIL: 83, TOTAL: 921, RANK: 33 },
+      { no: 9, nama: "NUR YULIANA SANIFA", semester: 3, PAIDBP: 89, PP: 83, BInd: 87, PJODK: 88, S: 85, MLBD: 83, MU: 83, BI: 83, TKDJ: 84, KIDK: 94, MAPIL: 83, TOTAL: 942, RANK: 14 },
+      { no: 10, nama: "NURUL AMALIA", semester: 3, PAIDBP: 89, PP: 80, BInd: 83, PJODK: 95, S: 87, MLBD: 84, MU: 83, BI: 83, TKDJ: 87, KIDK: 92, MAPIL: 84, TOTAL: 947, RANK: 13 },
+      { no: 11, nama: "NURUL MAULUDA", semester: 3, PAIDBP: 85, PP: 82, BInd: 86, PJODK: 92, S: 81, MLBD: 84, MU: 78, BI: 80, TKDJ: 83, KIDK: 92, MAPIL: 83, TOTAL: 926, RANK: 32 },
+      { no: 12, nama: "Prita Fitnata Yuliani", semester: 3, PAIDBP: 89, PP: 90, BInd: 90, PJODK: 86, S: 85, MLBD: 84, MU: 95, BI: 90, TKDJ: 87, KIDK: 93, MAPIL: 84, TOTAL: 973, RANK: 4 },
+      { no: 13, nama: "Qonita Maulaya Rifa'i", semester: 3, PAIDBP: 86, PP: 86, BInd: 83, PJODK: 87, S: 84, MLBD: 84, MU: 78, BI: 80, TKDJ: 85, KIDK: 91, MAPIL: 83, TOTAL: 927, RANK: 30 },
+      { no: 14, nama: "Qoo'idatul Chusna", semester: 3, PAIDBP: 88, PP: 83, BInd: 83, PJODK: 86, S: 88, MLBD: 83, MU: 80, BI: 80, TKDJ: 84, KIDK: 92, MAPIL: 84, TOTAL: 931, RANK: 26 },
+      { no: 15, nama: "RAHMA TRI SEPTIYANI", semester: 3, PAIDBP: 87, PP: 83, BInd: 87, PJODK: 86, S: 88, MLBD: 83, MU: 78, BI: 80, TKDJ: 86, KIDK: 92, MAPIL: 84, TOTAL: 934, RANK: 24 },
+      { no: 16, nama: "RAKHA PRAMANA PUTRA", semester: 3, PAIDBP: 88, PP: 80, BInd: 82, PJODK: 87, S: 86, MLBD: 85, MU: 79, BI: 80, TKDJ: 87, KIDK: 92, MAPIL: 86, TOTAL: 932, RANK: 25 },
+      { no: 17, nama: "Risma Wulan Sari", semester: 3, PAIDBP: 90, PP: 94, BInd: 87, PJODK: 89, S: 87, MLBD: 84, MU: 94, BI: 90, TKDJ: 89, KIDK: 93, MAPIL: 88, TOTAL: 985, RANK: 3 },
+      { no: 18, nama: "SEPTIYANA SYAFITRI", semester: 3, PAIDBP: 84, PP: 81, BInd: 83, PJODK: 86, S: 84, MLBD: 84, MU: 78, BI: 90, TKDJ: 81, KIDK: 92, MAPIL: 84, TOTAL: 927, RANK: 31 },
+      { no: 19, nama: "SHAHNAZ SABATA KHOIRILLA", semester: 3, PAIDBP: 86, PP: 83, BInd: 85, PJODK: 87, S: 84, MLBD: 83, MU: 78, BI: 90, TKDJ: 85, KIDK: 92, MAPIL: 83, TOTAL: 936, RANK: 20 },
+      { no: 20, nama: "Sharli Kamalina", semester: 3, PAIDBP: 85, PP: 80, BInd: 85, PJODK: 87, S: 89, MLBD: 84, MU: 78, BI: 90, TKDJ: 83, KIDK: 92, MAPIL: 83, TOTAL: 936, RANK: 21 },
+      { no: 21, nama: "SHINTA QURROTA AINI", semester: 3, PAIDBP: 92, PP: 91, BInd: 90, PJODK: 92, S: 84, MLBD: 84, MU: 95, BI: 90, TKDJ: 91, KIDK: 93, MAPIL: 86, TOTAL: 988, RANK: 1 },
+      { no: 22, nama: "Shinva Mashuna Al-Ajwada", semester: 3, PAIDBP: 89, PP: 86, BInd: 83, PJODK: 88, S: 84, MLBD: 83, MU: 93, BI: 90, TKDJ: 88, KIDK: 92, MAPIL: 86, TOTAL: 962, RANK: 9 },
+      { no: 23, nama: "Shofia Maulida", semester: 3, PAIDBP: 87, PP: 80, BInd: 83, PJODK: 86, S: 83, MLBD: 83, MU: 90, BI: 90, TKDJ: 82, KIDK: 93, MAPIL: 83, TOTAL: 940, RANK: 16 },
+      { no: 24, nama: "SILFA KURNIA AMALIA", semester: 3, PAIDBP: 89, PP: 88, BInd: 85, PJODK: 90, S: 84, MLBD: 84, MU: 95, BI: 90, TKDJ: 87, KIDK: 93, MAPIL: 83, TOTAL: 968, RANK: 6 },
+      { no: 25, nama: "SOFIL SAILAR RIZQI", semester: 3, PAIDBP: 86, PP: 83, BInd: 80, PJODK: 87, S: 83, MLBD: 84, MU: 78, BI: 80, TKDJ: 82, KIDK: 93, MAPIL: 83, TOTAL: 919, RANK: 34 },
+      { no: 26, nama: "SOFYAN SYAHRURROHMAN", semester: 3, PAIDBP: 89, PP: 83, BInd: 84, PJODK: 91, S: 87, MLBD: 83, MU: 93, BI: 90, TKDJ: 90, KIDK: 92, MAPIL: 87, TOTAL: 969, RANK: 5 },
+      { no: 27, nama: "Syarifatul Ulya", semester: 3, PAIDBP: 88, PP: 88, BInd: 88, PJODK: 89, S: 85, MLBD: 84, MU: 82, BI: 90, TKDJ: 85, KIDK: 94, MAPIL: 83, TOTAL: 956, RANK: 11 },
+      { no: 28, nama: "TALITHA SYAKIRA RAMADHANI", semester: 3, PAIDBP: 89, PP: 93, BInd: 86, PJODK: 89, S: 85, MLBD: 85, MU: 85, BI: 88, TKDJ: 87, KIDK: 92, MAPIL: 83, TOTAL: 962, RANK: 10 },
+      { no: 29, nama: "THORIQOTUL RISYAFA", semester: 3, PAIDBP: 88, PP: 82, BInd: 86, PJODK: 87, S: 84, MLBD: 84, MU: 78, BI: 90, TKDJ: 81, KIDK: 94, MAPIL: 83, TOTAL: 937, RANK: 19 },
+      { no: 30, nama: "ULIN NATIQOTIL ASFA", semester: 3, PAIDBP: 89, PP: 83, BInd: 87, PJODK: 86, S: 85, MLBD: 84, MU: 78, BI: 90, TKDJ: 84, KIDK: 92, MAPIL: 83, TOTAL: 941, RANK: 15 },
+      { no: 31, nama: "WIDYA SHAFARINA DEWI", semester: 3, PAIDBP: 89, PP: 84, BInd: 85, PJODK: 86, S: 84, MLBD: 84, MU: 78, BI: 90, TKDJ: 82, KIDK: 92, MAPIL: 84, TOTAL: 938, RANK: 17 },
+      { no: 32, nama: "Winda Artikalia", semester: 3, PAIDBP: 88, PP: 83, BInd: 85, PJODK: 86, S: 85, MLBD: 84, MU: 94, BI: 90, TKDJ: 82, KIDK: 92, MAPIL: 83, TOTAL: 952, RANK: 12 },
+      { no: 33, nama: "YUNITA OLIFIYAH", semester: 3, PAIDBP: 86, PP: 80, BInd: 85, PJODK: 86, S: 84, MLBD: 84, MU: 78, BI: 85, TKDJ: 87, KIDK: 92, MAPIL: 83, TOTAL: 930, RANK: 29 },
+      { no: 34, nama: "ZAKIA ZULFA NUR", semester: 3, PAIDBP: 88, PP: 82, BInd: 85, PJODK: 86, S: 84, MLBD: 84, MU: 80, BI: 88, TKDJ: 85, KIDK: 93, MAPIL: 83, TOTAL: 938, RANK: 18 },
+
+      // --- SEMESTER 4 (35 - 68) ---
+      { no: 35, nama: "Mohammad Adib Kharomi", semester: 4, PAIDBP: 87, PP: 87, BInd: 89, PJODK: 89, S: 90, MLBD: 85, MU: 88, BI: 85, TKDJ: 85, KIDK: 88, MAPIL: 87, TOTAL: 960, RANK: 16 },
+      { no: 36, nama: "MOHAMMAD AFIFUDIN", semester: 4, PAIDBP: 88, PP: 90, BInd: 89, PJODK: 91, S: 88, MLBD: 84, MU: 81, BI: 85, TKDJ: 76, KIDK: 88, MAPIL: 76, TOTAL: 936, RANK: 31 },
+      { no: 37, nama: "MUHAMAD ADITIA ROMADHON", semester: 4, PAIDBP: 87, PP: 90, BInd: 87, PJODK: 91, S: 89, MLBD: 85, MU: 95, BI: 90, TKDJ: 88, KIDK: 88, MAPIL: 87, TOTAL: 977, RANK: 6 },
+      { no: 38, nama: "Muhammad Affa Yubarik", semester: 4, PAIDBP: 87, PP: 78, BInd: 80, PJODK: 89, S: 88, MLBD: 82, MU: 78, BI: 89, TKDJ: 89, KIDK: 90, MAPIL: 85, TOTAL: 935, RANK: 32 },
+      { no: 39, nama: "Muhammad Rizqi", semester: 4, PAIDBP: 90, PP: 91, BInd: 90, PJODK: 90, S: 90, MLBD: 85, MU: 96, BI: 91, TKDJ: 88, KIDK: 88, MAPIL: 84, TOTAL: 983, RANK: 3 },
+      { no: 40, nama: "Najwa Natasya Yuniar", semester: 4, PAIDBP: 85, PP: 80, BInd: 86, PJODK: 87, S: 93, MLBD: 83, MU: 87, BI: 90, TKDJ: 84, KIDK: 90, MAPIL: 84, TOTAL: 949, RANK: 25 },
+      { no: 41, nama: "NOVITA AYU LESTARI", semester: 4, PAIDBP: 88, PP: 82, BInd: 92, PJODK: 90, S: 95, MLBD: 86, MU: 96, BI: 89, TKDJ: 87, KIDK: 91, MAPIL: 86, TOTAL: 982, RANK: 4 },
+      { no: 42, nama: "NUR AFIFAH", semester: 4, PAIDBP: 83, PP: 79, BInd: 90, PJODK: 87, S: 93, MLBD: 85, MU: 85, BI: 80, TKDJ: 83, KIDK: 90, MAPIL: 87, TOTAL: 942, RANK: 27 },
+      { no: 43, nama: "NUR YULIANA SANIFA", semester: 4, PAIDBP: 85, PP: 81, BInd: 90, PJODK: 88, S: 93, MLBD: 84, MU: 88, BI: 84, TKDJ: 84, KIDK: 90, MAPIL: 87, TOTAL: 954, RANK: 22 },
+      { no: 44, nama: "NURUL AMALIA", semester: 4, PAIDBP: 87, PP: 85, BInd: 90, PJODK: 91, S: 93, MLBD: 84, MU: 84, BI: 83, TKDJ: 83, KIDK: 90, MAPIL: 86, TOTAL: 956, RANK: 20 },
+      { no: 45, nama: "NURUL MAULUDA", semester: 4, PAIDBP: 85, PP: 78, BInd: 88, PJODK: 90, S: 93, MLBD: 86, MU: 79, BI: 81, TKDJ: 82, KIDK: 89, MAPIL: 87, TOTAL: 938, RANK: 30 },
+      { no: 46, nama: "Prita Fitnata Yuliani", semester: 4, PAIDBP: 87, PP: 87, BInd: 92, PJODK: 87, S: 93, MLBD: 86, MU: 96, BI: 90, TKDJ: 85, KIDK: 88, MAPIL: 84, TOTAL: 975, RANK: 8 },
+      { no: 47, nama: "Qonita Maulaya Rifa'i", semester: 4, PAIDBP: 87, PP: 90, BInd: 92, PJODK: 87, S: 93, MLBD: 85, MU: 86, BI: 80, TKDJ: 87, KIDK: 90, MAPIL: 86, TOTAL: 963, RANK: 15 },
+      { no: 48, nama: "Qoo'idatul Chusna", semester: 4, PAIDBP: 87, PP: 89, BInd: 90, PJODK: 87, S: 93, MLBD: 85, MU: 92, BI: 82, TKDJ: 83, KIDK: 90, MAPIL: 88, TOTAL: 966, RANK: 13 },
+      { no: 49, nama: "RAHMA TRI SEPTIYANI", semester: 4, PAIDBP: 85, PP: 86, BInd: 92, PJODK: 87, S: 89, MLBD: 85, MU: 84, BI: 92, TKDJ: 84, KIDK: 91, MAPIL: 85, TOTAL: 960, RANK: 17 },
+      { no: 50, nama: "RAKHA PRAMANA PUTRA", semester: 4, PAIDBP: 87, PP: 77, BInd: 80, PJODK: 94, S: 90, MLBD: 83, MU: 81, BI: 80, TKDJ: 85, KIDK: 87, MAPIL: 88, TOTAL: 932, RANK: 33 },
+      { no: 51, nama: "Risma Wulan Sari", semester: 4, PAIDBP: 88, PP: 91, BInd: 90, PJODK: 89, S: 90, MLBD: 86, MU: 96, BI: 92, TKDJ: 89, KIDK: 89, MAPIL: 86, TOTAL: 986, RANK: 2 },
+      { no: 52, nama: "SEPTIYANA SYAFITRI", semester: 4, PAIDBP: 86, PP: 78, BInd: 85, PJODK: 87, S: 90, MLBD: 84, MU: 78, BI: 90, TKDJ: 84, KIDK: 91, MAPIL: 86, TOTAL: 939, RANK: 29 },
+      { no: 53, nama: "SHAHNAZ SABATA KHOIRILLA", semester: 4, PAIDBP: 86, PP: 84, BInd: 90, PJODK: 87, S: 90, MLBD: 85, MU: 82, BI: 90, TKDJ: 83, KIDK: 89, MAPIL: 87, TOTAL: 953, RANK: 23 },
+      { no: 54, nama: "Sharli Kamalina", semester: 4, PAIDBP: 85, PP: 79, BInd: 85, PJODK: 87, S: 88, MLBD: 85, MU: 79, BI: 90, TKDJ: 84, KIDK: 92, MAPIL: 86, TOTAL: 940, RANK: 28 },
+      { no: 55, nama: "SHINTA QURROTA AINI", semester: 4, PAIDBP: 91, PP: 88, BInd: 92, PJODK: 91, S: 93, MLBD: 86, MU: 96, BI: 90, TKDJ: 86, KIDK: 90, MAPIL: 86, TOTAL: 989, RANK: 1 },
+      { no: 56, nama: "Shinva Mashuna Al-Ajwada", semester: 4, PAIDBP: 86, PP: 83, BInd: 90, PJODK: 88, S: 93, MLBD: 85, MU: 94, BI: 90, TKDJ: 86, KIDK: 91, MAPIL: 86, TOTAL: 972, RANK: 11 },
+      { no: 57, nama: "Shofia Maulida", semester: 4, PAIDBP: 83, PP: 78, BInd: 90, PJODK: 86, S: 90, MLBD: 85, MU: 96, BI: 90, TKDJ: 84, KIDK: 90, MAPIL: 87, TOTAL: 959, RANK: 18 },
+      { no: 58, nama: "SILFA KURNIA AMALIA", semester: 4, PAIDBP: 87, PP: 89, BInd: 85, PJODK: 90, S: 90, MLBD: 86, MU: 96, BI: 90, TKDJ: 85, KIDK: 93, MAPIL: 86, TOTAL: 977, RANK: 7 },
+      { no: 59, nama: "SOFIL SAILAR RIZQI", semester: 4, PAIDBP: 85, PP: 83, BInd: 85, PJODK: 87, S: 88, MLBD: 85, MU: 78, BI: 81, TKDJ: 83, KIDK: 90, MAPIL: 84, TOTAL: 929, RANK: 34 },
+      { no: 60, nama: "SOFYAN SYAHRURROHMAN", semester: 4, PAIDBP: 87, PP: 83, BInd: 90, PJODK: 91, S: 90, MLBD: 84, MU: 94, BI: 90, TKDJ: 87, KIDK: 89, MAPIL: 89, TOTAL: 974, RANK: 10 },
+      { no: 61, nama: "Syarifatul Ulya", semester: 4, PAIDBP: 87, PP: 90, BInd: 90, PJODK: 89, S: 95, MLBD: 85, MU: 89, BI: 90, TKDJ: 85, KIDK: 91, MAPIL: 87, TOTAL: 978, RANK: 5 },
+      { no: 62, nama: "TALITHA SYAKIRA RAMADHANI", semester: 4, PAIDBP: 88, PP: 93, BInd: 90, PJODK: 89, S: 90, MLBD: 85, MU: 85, BI: 89, TKDJ: 87, KIDK: 91, MAPIL: 88, TOTAL: 975, RANK: 9 },
+      { no: 63, nama: "THORIQOTUL RISYAFA", semester: 4, PAIDBP: 87, PP: 80, BInd: 90, PJODK: 87, S: 93, MLBD: 84, MU: 82, BI: 90, TKDJ: 87, KIDK: 90, MAPIL: 86, TOTAL: 956, RANK: 21 },
+      { no: 64, nama: "ULIN NATIQOTIL ASFA", semester: 4, PAIDBP: 87, PP: 85, BInd: 90, PJODK: 86, S: 93, MLBD: 85, MU: 80, BI: 90, TKDJ: 86, KIDK: 88, MAPIL: 87, TOTAL: 957, RANK: 19 },
+      { no: 65, nama: "WIDYA SHAFARINA DEWI", semester: 4, PAIDBP: 88, PP: 87, BInd: 88, PJODK: 86, S: 93, MLBD: 85, MU: 83, BI: 90, TKDJ: 88, KIDK: 90, MAPIL: 86, TOTAL: 964, RANK: 14 },
+      { no: 66, nama: "Winda Artikalia", semester: 4, PAIDBP: 87, PP: 89, BInd: 90, PJODK: 86, S: 93, MLBD: 84, MU: 92, BI: 90, TKDJ: 84, KIDK: 90, MAPIL: 87, TOTAL: 972, RANK: 12 },
+      { no: 67, nama: "YUNITA OLIFIYAH", semester: 4, PAIDBP: 86, PP: 79, BInd: 87, PJODK: 86, S: 93, MLBD: 86, MU: 79, BI: 87, TKDJ: 86, KIDK: 91, MAPIL: 87, TOTAL: 947, RANK: 26 },
+      { no: 68, nama: "ZAKIA ZULFA NUR", semester: 4, PAIDBP: 85, PP: 84, BInd: 87, PJODK: 86, S: 93, MLBD: 84, MU: 86, BI: 89, TKDJ: 82, KIDK: 90, MAPIL: 86, TOTAL: 952, RANK: 24 },
+
+      // --- SEMESTER 5 (69 - 102) ---
+      { no: 69, nama: "Mohammad Adib Kharomi", semester: 5, PAIDBP: 89, PP: 90, BInd: 90, PJODK: null, S: null, MLBD: 86, MU: 93, BI: 85, TKDJ: 83, KIDK: 82, MAPIL: 85, TOTAL: 783, RANK: 14 },
+      { no: 70, nama: "MOHAMMAD AFIFUDIN", semester: 5, PAIDBP: 92, PP: 83, BInd: 85, PJODK: null, S: null, MLBD: 87, MU: 81, BI: 80, TKDJ: 75, KIDK: 85, MAPIL: 82, TOTAL: 750, RANK: 34 },
+      { no: 71, nama: "MUHAMAD ADITIA ROMADHON", semester: 5, PAIDBP: 92, PP: 87, BInd: 87, PJODK: null, S: null, MLBD: 87, MU: 96, BI: 85, TKDJ: 84, KIDK: 83, MAPIL: 89, TOTAL: 790, RANK: 10 },
+      { no: 72, nama: "Muhammad Affa Yubarik", semester: 5, PAIDBP: 93, PP: 78, BInd: 86, PJODK: null, S: null, MLBD: 86, MU: 78, BI: 85, TKDJ: 85, KIDK: 82, MAPIL: 92, TOTAL: 765, RANK: 28 },
+      { no: 73, nama: "Muhammad Rizqi", semester: 5, PAIDBP: 92, PP: 82, BInd: 86, PJODK: null, S: null, MLBD: 86, MU: 96, BI: 91, TKDJ: 87, KIDK: 82, MAPIL: 92, TOTAL: 794, RANK: 7 },
+      { no: 74, nama: "Najwa Natasya Yuniar", semester: 5, PAIDBP: 90, PP: 83, BInd: 85, PJODK: null, S: null, MLBD: 87, MU: 86, BI: 85, TKDJ: 82, KIDK: 80, MAPIL: 93, TOTAL: 771, RANK: 25 },
+      { no: 75, nama: "NOVITA AYU LESTARI", semester: 5, PAIDBP: 91, PP: 83, BInd: 93, PJODK: null, S: null, MLBD: 86, MU: 94, BI: 89, TKDJ: 84, KIDK: 81, MAPIL: 86, TOTAL: 787, RANK: 12 },
+      { no: 76, nama: "NUR AFIFAH", semester: 5, PAIDBP: 88, PP: 80, BInd: 90, PJODK: null, S: null, MLBD: 86, MU: 83, BI: 80, TKDJ: 83, KIDK: 80, MAPIL: 85, TOTAL: 755, RANK: 32 },
+      { no: 77, nama: "NUR YULIANA SANIFA", semester: 5, PAIDBP: 93, PP: 93, BInd: 90, PJODK: null, S: null, MLBD: 86, MU: 94, BI: 84, TKDJ: 83, KIDK: 84, MAPIL: 89, TOTAL: 796, RANK: 5 },
+      { no: 78, nama: "NURUL AMALIA", semester: 5, PAIDBP: 91, PP: 80, BInd: 90, PJODK: null, S: null, MLBD: 85, MU: 92, BI: 88, TKDJ: 83, KIDK: 81, MAPIL: 93, TOTAL: 783, RANK: 15 },
+      { no: 79, nama: "NURUL MAULUDA", semester: 5, PAIDBP: 90, PP: 84, BInd: 90, PJODK: null, S: null, MLBD: 87, MU: 83, BI: 81, TKDJ: 82, KIDK: 80, MAPIL: 88, TOTAL: 765, RANK: 29 },
+      { no: 80, nama: "Prita Fitnata Yuliani", semester: 5, PAIDBP: 90, PP: 90, BInd: 90, PJODK: null, S: null, MLBD: 87, MU: 96, BI: 90, TKDJ: 83, KIDK: 86, MAPIL: 92, TOTAL: 804, RANK: 3 },
+      { no: 81, nama: "Qonita Maulaya Rifa'i", semester: 5, PAIDBP: 90, PP: 89, BInd: 92, PJODK: null, S: null, MLBD: 87, MU: 86, BI: 80, TKDJ: 83, KIDK: 85, MAPIL: 85, TOTAL: 777, RANK: 24 },
+      { no: 82, nama: "Qoo'idatul Chusna", semester: 5, PAIDBP: 92, PP: 84, BInd: 90, PJODK: null, S: null, MLBD: 86, MU: 90, BI: 84, TKDJ: 83, KIDK: 81, MAPIL: 93, TOTAL: 783, RANK: 16 },
+      { no: 83, nama: "RAHMA TRI SEPTIYANI", semester: 5, PAIDBP: 89, PP: 86, BInd: 90, PJODK: null, S: null, MLBD: 86, MU: 88, BI: 92, TKDJ: 84, KIDK: 86, MAPIL: 93, TOTAL: 794, RANK: 8 },
+      { no: 84, nama: "RAKHA PRAMANA PUTRA", semester: 5, PAIDBP: 90, PP: 78, BInd: 85, PJODK: null, S: null, MLBD: 86, MU: 79, BI: 80, TKDJ: 85, KIDK: 79, MAPIL: 91, TOTAL: 753, RANK: 33 },
+      { no: 85, nama: "Risma Wulan Sari", semester: 5, PAIDBP: 90, PP: 87, BInd: 90, PJODK: null, S: null, MLBD: 86, MU: 96, BI: 93, TKDJ: 86, KIDK: 84, MAPIL: 93, TOTAL: 805, RANK: 2 },
+      { no: 86, nama: "SEPTIYANA SYAFITRI", semester: 5, PAIDBP: 88, PP: 80, BInd: 85, PJODK: null, S: null, MLBD: 86, MU: 83, BI: 85, TKDJ: 82, KIDK: 82, MAPIL: 88, TOTAL: 759, RANK: 30 },
+      { no: 87, nama: "SHAHNAZ SABATA KHOIRILLA", semester: 5, PAIDBP: 89, PP: 89, BInd: 90, PJODK: null, S: null, MLBD: 86, MU: 80, BI: 90, TKDJ: 83, KIDK: 85, MAPIL: 92, TOTAL: 784, RANK: 13 },
+      { no: 88, nama: "Sharli Kamalina", semester: 5, PAIDBP: 92, PP: 86, BInd: 86, PJODK: null, S: null, MLBD: 86, MU: 80, BI: 85, TKDJ: 81, KIDK: 81, MAPIL: 92, TOTAL: 769, RANK: 27 },
+      { no: 89, nama: "SHINTA QURROTA AINI", semester: 5, PAIDBP: 93, PP: 92, BInd: 92, PJODK: null, S: null, MLBD: 87, MU: 96, BI: 88, TKDJ: 84, KIDK: 83, MAPIL: 93, TOTAL: 808, RANK: 1 },
+      { no: 90, nama: "Shinva Mashuna Al-Ajwada", semester: 5, PAIDBP: 91, PP: 85, BInd: 88, PJODK: null, S: null, MLBD: 87, MU: 90, BI: 86, TKDJ: 85, KIDK: 80, MAPIL: 89, TOTAL: 781, RANK: 18 },
+      { no: 91, nama: "Shofia Maulida", semester: 5, PAIDBP: 90, PP: 81, BInd: 88, PJODK: null, S: null, MLBD: 86, MU: 94, BI: 85, TKDJ: 83, KIDK: 87, MAPIL: 85, TOTAL: 779, RANK: 21 },
+      { no: 92, nama: "SILFA KURNIA AMALIA", semester: 5, PAIDBP: 91, PP: 90, BInd: 88, PJODK: null, S: null, MLBD: 86, MU: 96, BI: 85, TKDJ: 83, KIDK: 81, MAPIL: 90, TOTAL: 790, RANK: 11 },
+      { no: 93, nama: "SOFIL SAILAR RIZQI", semester: 5, PAIDBP: 88, PP: 84, BInd: 90, PJODK: null, S: null, MLBD: 86, MU: 79, BI: 80, TKDJ: 82, KIDK: 81, MAPIL: 86, TOTAL: 756, RANK: 31 },
+      { no: 94, nama: "SOFYAN SYAHRURROHMAN", semester: 5, PAIDBP: 91, PP: 85, BInd: 88, PJODK: null, S: null, MLBD: 86, MU: 96, BI: 90, TKDJ: 88, KIDK: 82, MAPIL: 90, TOTAL: 796, RANK: 6 },
+      { no: 95, nama: "Syarifatul Ulya", semester: 5, PAIDBP: 90, PP: 87, BInd: 90, PJODK: null, S: null, MLBD: 86, MU: 92, BI: 90, TKDJ: 84, KIDK: 80, MAPIL: 92, TOTAL: 791, RANK: 9 },
+      { no: 96, nama: "TALITHA SYAKIRA RAMADHANI", semester: 5, PAIDBP: 93, PP: 90, BInd: 90, PJODK: null, S: null, MLBD: 86, MU: 90, BI: 94, TKDJ: 84, KIDK: 83, MAPIL: 93, TOTAL: 803, RANK: 4 },
+      { no: 97, nama: "THORIQOTUL RISYAFA", semester: 5, PAIDBP: 91, PP: 84, BInd: 88, PJODK: null, S: null, MLBD: 86, MU: 81, BI: 85, TKDJ: 82, KIDK: 80, MAPIL: 93, TOTAL: 770, RANK: 26 },
+      { no: 98, nama: "ULIN NATIQOTIL ASFA", semester: 5, PAIDBP: 92, PP: 82, BInd: 90, PJODK: null, S: null, MLBD: 86, MU: 86, BI: 88, TKDJ: 83, KIDK: 83, MAPIL: 93, TOTAL: 783, RANK: 17 },
+      { no: 99, nama: "WIDYA SHAFARINA DEWI", semester: 5, PAIDBP: 92, PP: 86, BInd: 90, PJODK: null, S: null, MLBD: 85, MU: 81, BI: 90, TKDJ: 83, KIDK: 83, MAPIL: 89, TOTAL: 779, RANK: 22 },
+      { no: 100, nama: "Winda Artikalia", semester: 5, PAIDBP: 92, PP: 81, BInd: 90, PJODK: null, S: null, MLBD: 87, MU: 90, BI: 90, TKDJ: 81, KIDK: 82, MAPIL: 87, TOTAL: 780, RANK: 20 },
+      { no: 101, nama: "YUNITA OLIFIYAH", semester: 5, PAIDBP: 91, PP: 86, BInd: 90, PJODK: null, S: null, MLBD: 90, MU: 80, BI: 87, TKDJ: 84, KIDK: 83, MAPIL: 90, TOTAL: 781, RANK: 19 },
+      { no: 102, nama: "ZAKIA ZULFA NUR", semester: 5, PAIDBP: 90, PP: 86, BInd: 90, PJODK: null, S: null, MLBD: 86, MU: 84, BI: 89, TKDJ: 82, KIDK: 80, MAPIL: 91, TOTAL: 778, RANK: 23 }
+    ];
+
+    // 3. STATE APLIKASI
+    let currentView = 'home'; // 'home' | 'student' | 'subjects'
+    let globalSemester = 5;
+    let selectedStudentName = 'SHINTA QURROTA AINI';
+    let studentChartType = 'bar'; // 'bar' | 'radar'
+
+    // Chart.js Instances
+    let homeSubjectChart = null;
+    let homeTrendChart = null;
+    let studentAvgTrendChart = null;
+    let studentRankChart = null;
+    let studentSubjectChart = null;
+
+    // 4. HELPER FUNCTIONS
+    function getUniqueStudents() {
+      const names = [...new Set(RAW_DATA.map(r => r.nama))];
+      return names.sort((a, b) => a.localeCompare(b));
+    }
+
+    function getSemesterData(sem) {
+      return RAW_DATA.filter(r => r.semester === sem);
+    }
+
+    function getStudentRecord(name, sem) {
+      return RAW_DATA.find(r => r.nama === name && r.semester === sem) || null;
+    }
+
+    function getStudentSubjectAvg(rec) {
+      const vals = SUBJECTS.map(s => rec[s.key]).filter(v => v !== null && v !== undefined);
+      if (vals.length === 0) return 0;
+      return vals.reduce((sum, v) => sum + v, 0) / vals.length;
+    }
+
+    function getClassStats(sem) {
+      const rows = getSemesterData(sem);
+      const classTotal = rows.reduce((sum, r) => sum + r.TOTAL, 0);
+      const avgStudentTotal = rows.length ? classTotal / rows.length : 0;
+
+      const subjectStats = {};
+      let activeSubjectsCount = 0;
+      let totalSubjectScoreSum = 0;
+      let totalSubjectScoreCount = 0;
+
+      SUBJECTS.forEach(s => {
+        const entries = rows
+          .map(r => ({ nama: r.nama, val: r[s.key] }))
+          .filter(e => e.val !== null && e.val !== undefined);
+
+        if (entries.length === 0) {
+          subjectStats[s.key] = { active: false, avg: 0, min: 0, max: 0, topStudents: [] };
+        } else {
+          activeSubjectsCount++;
+          const vals = entries.map(e => e.val);
+          const sum = vals.reduce((a, b) => a + b, 0);
+          const avg = sum / vals.length;
+          const min = Math.min(...vals);
+          const max = Math.max(...vals);
+          const topStudents = entries.filter(e => e.val === max).map(e => e.nama);
+
+          totalSubjectScoreSum += sum;
+          totalSubjectScoreCount += vals.length;
+          subjectStats[s.key] = { active: true, avg, min, max, topStudents };
+        }
+      });
+
+      const avgSubjectPerStudent = totalSubjectScoreCount ? totalSubjectScoreSum / totalSubjectScoreCount : 0;
+
+      return {
+        semester: sem,
+        classTotal,
+        avgStudentTotal,
+        avgSubjectPerStudent,
+        activeSubjectsCount,
+        subjectStats
+      };
+    }
+
+    function formatNumber(num) {
+      return new Intl.NumberFormat('id-ID').format(num);
+    }
+
+    function formatDecimal(num, decimals = 2) {
+      return Number(num).toFixed(decimals).replace('.', ',');
+    }
+
+    function getInitials(name) {
+      const parts = name.trim().split(/\s+/);
+      if (parts.length === 1) return parts[0].substring(0, 2).toUpperCase();
+      return (parts[0][0] + parts[1][0]).toUpperCase();
+    }
+
+    function renderRankChangeBadge(diff) {
+      if (diff === null || diff === undefined) {
+        return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-medium bg-slate-100 text-slate-400">—</span>`;
+      }
+      if (diff > 0) {
+        return `<span class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200/60">▲ +${diff}</span>`;
+      }
+      if (diff < 0) {
+        return `<span class="inline-flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-700 border border-rose-200/60">▼ ${diff}</span>`;
+      }
+      return `<span class="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-slate-100 text-slate-500">• 0</span>`;
+    }
+
+    // 5. NAVIGATION & CONTROLS
+    function toggleSidebar(show) {
+      const sidebar = document.getElementById('sidebar');
+      const backdrop = document.getElementById('sidebar-backdrop');
+      if (show) {
+        sidebar.classList.remove('-translate-x-full');
+        backdrop.classList.remove('hidden');
+      } else {
+        sidebar.classList.add('-translate-x-full');
+        backdrop.classList.add('hidden');
+      }
+    }
+
+    function switchView(view) {
+      currentView = view;
+      toggleSidebar(false);
+
+      const views = ['home', 'student', 'subjects'];
+      const titles = {
+        home: { title: 'Ringkasan Kelas', subtitle: 'Statistik performa akademik dan perangkingan siswa' },
+        student: { title: 'Detail & Perkembangan Siswa', subtitle: 'Analisis individu, tren rata-rata nilai, dan perbandingan antar semester' },
+        subjects: { title: 'Analisis Mata Pelajaran', subtitle: 'Distribusi nilai tertinggi, terendah, dan rata-rata setiap mata pelajaran' }
+      };
+
+      views.forEach(v => {
+        document.getElementById(`view-${v}`).classList.toggle('hidden', v !== view);
+        const navBtn = document.getElementById(`nav-${v}`);
+        if (v === view) {
+          navBtn.className = 'w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all bg-indigo-600 text-white shadow-md shadow-indigo-600/20';
+        } else {
+          navBtn.className = 'w-full flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-medium transition-all text-slate-300 hover:bg-slate-800 hover:text-white';
+        }
+      });
+
+      document.getElementById('page-title').textContent = titles[view].title;
+      document.getElementById('page-subtitle').textContent = titles[view].subtitle;
+
+      if (view === 'home') renderHome();
+      if (view === 'student') renderStudentDetail();
+      if (view === 'subjects') renderSubjectsView();
+      lucide.createIcons();
+    }
+
+    function setGlobalSemester(sem) {
+      globalSemester = sem;
+      [3, 4, 5].forEach(s => {
+        const btn = document.getElementById(`sem-btn-${s}`);
+        if (s === sem) {
+          btn.className = 'px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all bg-indigo-600 text-white shadow-sm';
+        } else {
+          btn.className = 'px-2.5 sm:px-3 py-1.5 rounded-lg text-xs font-semibold transition-all text-slate-600 hover:text-slate-900';
+        }
+      });
+
+      if (currentView === 'home') renderHome();
+      if (currentView === 'subjects') renderSubjectsView();
+      if (currentView === 'student') {
+        document.getElementById('student-sem-active').value = String(sem);
+        document.getElementById('student-sem-compare').value = sem > 3 ? String(sem - 1) : 'none';
+        renderStudentDetail();
+      }
+    }
+
+    function openStudentDetail(name) {
+      selectedStudentName = name;
+      document.getElementById('student-select').value = name;
+      document.getElementById('student-sem-active').value = String(globalSemester);
+      document.getElementById('student-sem-compare').value = globalSemester > 3 ? String(globalSemester - 1) : 'none';
+      switchView('student');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // 6. QUICK SEARCH
+    function setupQuickSearch() {
+      const input = document.getElementById('quick-search-input');
+      const resultsBox = document.getElementById('quick-search-results');
+      const allNames = getUniqueStudents();
+
+      input.addEventListener('input', () => {
+        const q = input.value.trim().toLowerCase();
+        if (!q) {
+          resultsBox.classList.add('hidden');
+          return;
+        }
+        const matches = allNames.filter(n => n.toLowerCase().includes(q)).slice(0, 8);
+        if (matches.length === 0) {
+          resultsBox.innerHTML = `<div class="p-3 text-xs text-slate-400 text-center">Siswa tidak ditemukan</div>`;
+        } else {
+          resultsBox.innerHTML = matches.map(name => {
+            const rec = getStudentRecord(name, globalSemester);
+            return `
+              <button onclick="selectFromQuickSearch('${name.replace(/'/g, "\\'")}')" class="w-full text-left px-3.5 py-2.5 hover:bg-indigo-50 flex items-center justify-between transition-colors border-b border-slate-100 last:border-0">
+                <span class="text-xs font-semibold text-slate-700 truncate pr-2">${name}</span>
+                <span class="text-[11px] font-bold text-indigo-600 bg-indigo-50 px-2 py-0.5 rounded-md shrink-0">#${rec ? rec.RANK : '-'}</span>
+              </button>
+            `;
+          }).join('');
+        }
+        resultsBox.classList.remove('hidden');
+      });
+
+      document.addEventListener('click', (e) => {
+        if (!input.contains(e.target) && !resultsBox.contains(e.target)) {
+          resultsBox.classList.add('hidden');
+        }
+      });
+    }
+
+    function selectFromQuickSearch(name) {
+      document.getElementById('quick-search-input').value = '';
+      document.getElementById('quick-search-results').classList.add('hidden');
+      openStudentDetail(name);
+    }
+
+    // 7. RENDER VIEW 1: RINGKASAN KELAS (HOME)
+    function renderHome() {
+      const stats = getClassStats(globalSemester);
+      const prevSem = globalSemester > 3 ? globalSemester - 1 : null;
+      const prevStats = prevSem ? getClassStats(prevSem) : null;
+
+      // Toggle Sem 5 Info Banner
+      document.getElementById('sem5-info-banner').classList.toggle('hidden', globalSemester !== 5);
+
+      // KPI 1: Total Nilai Kelas
+      document.getElementById('kpi-class-total').textContent = formatNumber(stats.classTotal);
+      if (prevStats) {
+        const diff = stats.classTotal - prevStats.classTotal;
+        const pct = ((diff / prevStats.classTotal) * 100).toFixed(1);
+        const isUp = diff >= 0;
+        document.getElementById('kpi-class-total-diff').innerHTML = `
+          <span class="${isUp ? 'text-emerald-600 bg-emerald-50' : 'text-rose-600 bg-rose-50'} px-2 py-0.5 rounded-md font-semibold">
+            ${isUp ? '▲ +' : '▼ '}${formatNumber(diff)} (${isUp ? '+' : ''}${pct}%)
+          </span>
+          <span class="text-slate-400">vs Sem ${prevSem}</span>
+        `;
+      } else {
+        document.getElementById('kpi-class-total-diff').innerHTML = `<span class="text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">Baseline Semester Awal</span>`;
+      }
+      document.getElementById('kpi-class-total-note').textContent = globalSemester === 5
+        ? '9 mapel aktif (Sem 3 & 4 memiliki 11 mapel)'
+        : `${stats.activeSubjectsCount} mata pelajaran aktif`;
+
+      // KPI 2: Rata-rata Nilai Mapel Kelas
+      document.getElementById('kpi-class-avg-subject').textContent = formatDecimal(stats.avgSubjectPerStudent, 2);
+      if (prevStats) {
+        const diff = stats.avgSubjectPerStudent - prevStats.avgSubjectPerStudent;
+        const pct = ((diff / prevStats.avgSubjectPerStudent) * 100).toFixed(2);
+        const isUp = diff >= 0;
+        document.getElementById('kpi-class-avg-subject-diff').innerHTML = `
+          <span class="${isUp ? 'text-emerald-600 bg-emerald-50' : 'text-rose-600 bg-rose-50'} px-2 py-0.5 rounded-md font-semibold">
+            ${isUp ? '▲ +' : '▼ '}${formatDecimal(diff, 2)} poin (${isUp ? '+' : ''}${pct}%)
+          </span>
+          <span class="text-slate-400">vs Sem ${prevSem}</span>
+        `;
+      } else {
+        document.getElementById('kpi-class-avg-subject-diff').innerHTML = `<span class="text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">Baseline Semester Awal</span>`;
+      }
+
+      // KPI 3: Rata-rata Total Nilai Siswa
+      document.getElementById('kpi-student-avg-total').textContent = formatDecimal(stats.avgStudentTotal, 1);
+      if (prevStats) {
+        const diff = stats.avgStudentTotal - prevStats.avgStudentTotal;
+        const isUp = diff >= 0;
+        document.getElementById('kpi-student-avg-total-diff').innerHTML = `
+          <span class="${isUp ? 'text-emerald-600 bg-emerald-50' : 'text-rose-600 bg-rose-50'} px-2 py-0.5 rounded-md font-semibold">
+            ${isUp ? '▲ +' : '▼ '}${formatDecimal(diff, 1)} poin
+          </span>
+          <span class="text-slate-400">vs Sem ${prevSem}</span>
+        `;
+      } else {
+        document.getElementById('kpi-student-avg-total-diff').innerHTML = `<span class="text-slate-500 bg-slate-100 px-2 py-0.5 rounded-md">Baseline Semester Awal</span>`;
+      }
+
+      // KPI 4: Rank 1 & Most Improved
+      const semRows = getSemesterData(globalSemester);
+      const rank1 = semRows.find(r => r.RANK === 1);
+      if (rank1) {
+        document.getElementById('kpi-rank1-name').textContent = rank1.nama;
+        document.getElementById('kpi-rank1-score').textContent = `Total ${rank1.TOTAL} • Rata-rata ${formatDecimal(getStudentSubjectAvg(rank1), 2)}`;
+        document.getElementById('kpi-rank1-box').onclick = () => openStudentDetail(rank1.nama);
+      }
+
+      if (prevSem) {
+        let bestJump = -999;
+        let bestStudent = null;
+        let prevRankVal = 0;
+        semRows.forEach(r => {
+          const prevRec = getStudentRecord(r.nama, prevSem);
+          if (prevRec) {
+            const jump = prevRec.RANK - r.RANK;
+            if (jump > bestJump) {
+              bestJump = jump;
+              bestStudent = r;
+              prevRankVal = prevRec.RANK;
+            }
+          }
+        });
+        if (bestStudent) {
+          document.getElementById('kpi-improved-name').textContent = bestStudent.nama;
+          document.getElementById('kpi-improved-diff').textContent = `Naik ${bestJump} peringkat (#${prevRankVal} → #${bestStudent.RANK})`;
+          document.getElementById('kpi-improved-box').onclick = () => openStudentDetail(bestStudent.nama);
+        }
+      } else {
+        document.getElementById('kpi-improved-name').textContent = 'Belum tersedia';
+        document.getElementById('kpi-improved-diff').textContent = 'Semester 3 adalah baseline awal';
+        document.getElementById('kpi-improved-box').onclick = null;
+      }
+
+      renderHomeCharts(stats, prevStats);
+      renderRankingTable();
+    }
+
+    function renderHomeCharts(stats, prevStats) {
+      // 1. Bar Chart: Rata-rata per Mapel
+      const labels = SUBJECTS.map(s => s.key);
+      const currentData = SUBJECTS.map(s => stats.subjectStats[s.key].active ? Number(stats.subjectStats[s.key].avg.toFixed(2)) : null);
+
+      const datasets = [{
+        label: `Semester ${globalSemester}`,
+        data: currentData,
+        backgroundColor: '#4f46e5',
+        borderRadius: 6,
+        barPercentage: 0.7
+      }];
+
+      if (prevStats) {
+        const prevData = SUBJECTS.map(s => prevStats.subjectStats[s.key].active ? Number(prevStats.subjectStats[s.key].avg.toFixed(2)) : null);
+        datasets.unshift({
+          label: `Semester ${prevStats.semester}`,
+          data: prevData,
+          backgroundColor: '#cbd5e1',
+          borderRadius: 6,
+          barPercentage: 0.7
+        });
+        document.getElementById('chart-subject-subtitle').textContent = `Perbandingan rata-rata kelas Semester ${globalSemester} vs Semester ${prevStats.semester}`;
+      } else {
+        document.getElementById('chart-subject-subtitle').textContent = `Rata-rata nilai kelas per mata pelajaran pada Semester 3`;
+      }
+
+      const ctx1 = document.getElementById('homeSubjectChart').getContext('2d');
+      if (homeSubjectChart) homeSubjectChart.destroy();
+      homeSubjectChart = new Chart(ctx1, {
+        type: 'bar',
+        data: { labels, datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'top', labels: { usePointStyle: true, boxWidth: 8, font: { family: 'Inter', size: 12 } } },
+            tooltip: { backgroundColor: '#1e293b', padding: 10, cornerRadius: 8 }
+          },
+          scales: {
+            y: { min: 75, max: 96, grid: { color: '#f1f5f9' }, ticks: { font: { family: 'Inter', size: 11 } } },
+            x: { grid: { display: false }, ticks: { font: { family: 'Inter', size: 11, weight: '600' } } }
+          }
+        }
+      });
+
+      // 2. Line Chart: Tren Rata-rata Mapel Kelas Sem 3 -> 4 -> 5
+      const s3 = getClassStats(3).avgSubjectPerStudent;
+      const s4 = getClassStats(4).avgSubjectPerStudent;
+      const s5 = getClassStats(5).avgSubjectPerStudent;
+
+      const ctx2 = document.getElementById('homeTrendChart').getContext('2d');
+      if (homeTrendChart) homeTrendChart.destroy();
+      homeTrendChart = new Chart(ctx2, {
+        type: 'line',
+        data: {
+          labels: ['Semester 3', 'Semester 4', 'Semester 5'],
+          datasets: [{
+            label: 'Rata-rata Mapel Kelas',
+            data: [Number(s3.toFixed(2)), Number(s4.toFixed(2)), Number(s5.toFixed(2))],
+            borderColor: '#10b981',
+            backgroundColor: 'rgba(16, 185, 129, 0.12)',
+            borderWidth: 3,
+            pointBackgroundColor: '#ffffff',
+            pointBorderColor: '#10b981',
+            pointBorderWidth: 3,
+            pointRadius: 6,
+            fill: true,
+            tension: 0.3
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: { backgroundColor: '#1e293b', padding: 10, cornerRadius: 8 }
+          },
+          scales: {
+            y: { min: 84, max: 89, grid: { color: '#f1f5f9' }, ticks: { font: { family: 'Inter', size: 11 } } },
+            x: { grid: { display: false }, ticks: { font: { family: 'Inter', size: 12, weight: '600' } } }
+          }
+        }
+      });
+    }
+
+    function renderRankingTable() {
+      const prevSem = globalSemester > 3 ? globalSemester - 1 : null;
+      const query = document.getElementById('rank-search').value.trim().toLowerCase();
+      const filter = document.getElementById('rank-filter').value;
+      const sort = document.getElementById('rank-sort').value;
+
+      let rows = getSemesterData(globalSemester).map(r => {
+        const prevRec = prevSem ? getStudentRecord(r.nama, prevSem) : null;
+        const rankChange = prevRec ? (prevRec.RANK - r.RANK) : null;
+        const avg = getStudentSubjectAvg(r);
+        return { ...r, rankChange, avg };
+      });
+
+      // Filter
+      if (query) rows = rows.filter(r => r.nama.toLowerCase().includes(query));
+      if (filter === 'top10') rows = rows.filter(r => r.RANK <= 10);
+      if (filter === 'up') rows = rows.filter(r => r.rankChange !== null && r.rankChange > 0);
+      if (filter === 'down') rows = rows.filter(r => r.rankChange !== null && r.rankChange < 0);
+
+      // Sort
+      if (sort === 'rank-asc') rows.sort((a, b) => a.RANK - b.RANK);
+      if (sort === 'name-asc') rows.sort((a, b) => a.nama.localeCompare(b.nama));
+      if (sort === 'total-desc') rows.sort((a, b) => b.TOTAL - a.TOTAL);
+      if (sort === 'change-desc') rows.sort((a, b) => (b.rankChange ?? -999) - (a.rankChange ?? -999));
+
+      const tbody = document.getElementById('ranking-table-body');
+      if (rows.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="6" class="py-8 text-center text-slate-400 text-sm">Tidak ada data siswa yang sesuai dengan filter.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = rows.map(r => {
+        const rankBadgeClass = r.RANK === 1 ? 'bg-amber-100 text-amber-800 border-amber-300'
+          : r.RANK === 2 ? 'bg-slate-200 text-slate-700 border-slate-300'
+          : r.RANK === 3 ? 'bg-orange-100 text-orange-800 border-orange-300'
+          : 'bg-slate-50 text-slate-600 border-slate-200';
+
+        return `
+          <tr onclick="openStudentDetail('${r.nama.replace(/'/g, "\\'")}')" class="hover:bg-indigo-50/40 cursor-pointer transition-colors group">
+            <td class="py-3.5 px-4 text-center">
+              <span class="inline-flex items-center justify-center w-8 h-8 rounded-lg text-xs font-bold border ${rankBadgeClass}">
+                #${r.RANK}
+              </span>
+            </td>
+            <td class="py-3.5 px-4 text-center">
+              ${renderRankChangeBadge(r.rankChange)}
+            </td>
+            <td class="py-3.5 px-4 font-semibold text-slate-800 group-hover:text-indigo-600 transition-colors">
+              ${r.nama}
+            </td>
+            <td class="py-3.5 px-4 text-right font-bold text-slate-700">
+              ${r.TOTAL}
+            </td>
+            <td class="py-3.5 px-4 text-right font-semibold text-indigo-600">
+              ${formatDecimal(r.avg, 2)}
+            </td>
+            <td class="py-3.5 px-4 text-center">
+              <button onclick="event.stopPropagation(); openStudentDetail('${r.nama.replace(/'/g, "\\'")}')"
+                class="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-50 text-indigo-600 hover:bg-indigo-600 hover:text-white transition-all">
+                <span>Detail</span>
+                <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    // 8. RENDER VIEW 2: DETAIL SISWA
+    function populateStudentDropdown() {
+      const select = document.getElementById('student-select');
+      const names = getUniqueStudents();
+      select.innerHTML = names.map(n => `<option value="${n.replace(/"/g, '&quot;')}">${n}</option>`).join('');
+      select.value = selectedStudentName;
+    }
+
+    function onStudentSelectChange() {
+      selectedStudentName = document.getElementById('student-select').value;
+      renderStudentDetail();
+    }
+
+    function setStudentChartType(type) {
+      studentChartType = type;
+      const barBtn = document.getElementById('chart-type-bar');
+      const radarBtn = document.getElementById('chart-type-radar');
+      if (type === 'bar') {
+        barBtn.className = 'px-2.5 py-1 rounded-md text-xs font-semibold bg-white text-indigo-600 shadow-sm';
+        radarBtn.className = 'px-2.5 py-1 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-900';
+      } else {
+        radarBtn.className = 'px-2.5 py-1 rounded-md text-xs font-semibold bg-white text-indigo-600 shadow-sm';
+        barBtn.className = 'px-2.5 py-1 rounded-md text-xs font-semibold text-slate-600 hover:text-slate-900';
+      }
+      renderStudentDetail();
+    }
+
+    function renderStudentDetail() {
+      const activeSem = Number(document.getElementById('student-sem-active').value);
+      const compareVal = document.getElementById('student-sem-compare').value;
+      const compareSem = compareVal === 'none' ? null : Number(compareVal);
+
+      const rec = getStudentRecord(selectedStudentName, activeSem);
+      const compRec = (compareSem && compareSem !== activeSem) ? getStudentRecord(selectedStudentName, compareSem) : null;
+      const classStats = getClassStats(activeSem);
+
+      if (!rec) return;
+
+      // Avatar & Header
+      document.getElementById('student-avatar').textContent = getInitials(rec.nama);
+
+      // 1. Rank & Change
+      document.getElementById('sd-rank').textContent = `#${rec.RANK}`;
+      if (compRec) {
+        const rankDiff = compRec.RANK - rec.RANK;
+        document.getElementById('sd-rank-change').innerHTML = `
+          ${renderRankChangeBadge(rankDiff)}
+          <span class="text-slate-400 ml-1">dari #${compRec.RANK} (Sem ${compareSem})</span>
+        `;
+      } else {
+        document.getElementById('sd-rank-change').innerHTML = `<span class="text-slate-400">Tanpa pembanding semester</span>`;
+      }
+
+      // 2. Average vs Class Average
+      const studentAvg = getStudentSubjectAvg(rec);
+      const avgDiff = studentAvg - classStats.avgSubjectPerStudent;
+      document.getElementById('sd-avg').textContent = formatDecimal(studentAvg, 2);
+      document.getElementById('sd-total-pill').textContent = `Total: ${rec.TOTAL}`;
+      document.getElementById('sd-avg-vs-class').innerHTML = `
+        <span class="${avgDiff >= 0 ? 'text-emerald-600 bg-emerald-50' : 'text-rose-600 bg-rose-50'} px-2 py-0.5 rounded-md font-semibold">
+          ${avgDiff >= 0 ? '+' : ''}${formatDecimal(avgDiff, 2)} poin
+        </span>
+        <span class="text-slate-400 ml-1">vs rata-rata kelas (${formatDecimal(classStats.avgSubjectPerStudent, 2)})</span>
+      `;
+
+      // 3. Most Improved & Most Dropped Subjects + Count Up / Same / Down
+      let maxUp = null;
+      let maxDown = null;
+      const upSubjects = [];
+      const sameSubjects = [];
+      const downSubjects = [];
+
+      if (compRec) {
+        SUBJECTS.forEach(s => {
+          const v1 = rec[s.key];
+          const v0 = compRec[s.key];
+          if (v1 !== null && v0 !== null) {
+            const d = v1 - v0;
+            if (d > 0) {
+              upSubjects.push(s.key);
+              if (!maxUp || d > maxUp.diff) maxUp = { subject: s, old: v0, now: v1, diff: d };
+            } else if (d < 0) {
+              downSubjects.push(s.key);
+              if (!maxDown || d < maxDown.diff) maxDown = { subject: s, old: v0, now: v1, diff: d };
+            } else {
+              sameSubjects.push(s.key);
+            }
+          }
+        });
+      }
+
+      if (maxUp) {
+        document.getElementById('sd-up-subject').textContent = `${maxUp.subject.key} (+${maxUp.diff} poin)`;
+        document.getElementById('sd-up-detail').textContent = `${maxUp.subject.name}: ${maxUp.old} → ${maxUp.now}`;
+      } else {
+        document.getElementById('sd-up-subject').textContent = compRec ? 'Tidak ada kenaikan' : 'Tanpa Pembanding';
+        document.getElementById('sd-up-detail').textContent = compRec ? 'Semua mapel tetap atau turun' : 'Pilih semester pembanding';
+      }
+
+      if (maxDown) {
+        document.getElementById('sd-down-subject').textContent = `${maxDown.subject.key} (${maxDown.diff} poin)`;
+        document.getElementById('sd-down-detail').textContent = `${maxDown.subject.name}: ${maxDown.old} → ${maxDown.now}`;
+      } else {
+        document.getElementById('sd-down-subject').textContent = compRec ? 'Tidak ada penurunan' : 'Tanpa Pembanding';
+        document.getElementById('sd-down-detail').textContent = compRec ? 'Performa sangat terjaga!' : 'Pilih semester pembanding';
+      }
+
+      // 3b. Render Subject Score Change Summary (Naik / Tetap / Kurang)
+      const totalCompared = upSubjects.length + sameSubjects.length + downSubjects.length;
+      if (compRec && totalCompared > 0) {
+        document.getElementById('sd-change-summary-subtitle').textContent = `Perbandingan Semester ${activeSem} terhadap Semester ${compareSem}`;
+        document.getElementById('sd-compared-total-badge').textContent = `${totalCompared} Mapel Dibandingkan`;
+
+        document.getElementById('sd-count-up').textContent = upSubjects.length;
+        document.getElementById('sd-count-same').textContent = sameSubjects.length;
+        document.getElementById('sd-count-down').textContent = downSubjects.length;
+
+        const upText = upSubjects.length ? upSubjects.join(', ') : 'Tidak ada mapel';
+        const sameText = sameSubjects.length ? sameSubjects.join(', ') : 'Tidak ada mapel';
+        const downText = downSubjects.length ? downSubjects.join(', ') : 'Tidak ada mapel';
+
+        const elListUp = document.getElementById('sd-list-up');
+        const elListSame = document.getElementById('sd-list-same');
+        const elListDown = document.getElementById('sd-list-down');
+
+        elListUp.textContent = upText;
+        elListUp.title = upText;
+        elListSame.textContent = sameText;
+        elListSame.title = sameText;
+        elListDown.textContent = downText;
+        elListDown.title = downText;
+
+        document.getElementById('sd-bar-up').style.width = `${(upSubjects.length / totalCompared) * 100}%`;
+        document.getElementById('sd-bar-same').style.width = `${(sameSubjects.length / totalCompared) * 100}%`;
+        document.getElementById('sd-bar-down').style.width = `${(downSubjects.length / totalCompared) * 100}%`;
+      } else {
+        document.getElementById('sd-change-summary-subtitle').textContent = 'Pilih semester pembanding untuk melihat jumlah mapel naik, tetap, dan kurang';
+        document.getElementById('sd-compared-total-badge').textContent = 'Tanpa Pembanding';
+
+        document.getElementById('sd-count-up').textContent = '—';
+        document.getElementById('sd-count-same').textContent = '—';
+        document.getElementById('sd-count-down').textContent = '—';
+
+        document.getElementById('sd-list-up').textContent = 'Belum ada pembanding';
+        document.getElementById('sd-list-same').textContent = 'Belum ada pembanding';
+        document.getElementById('sd-list-down').textContent = 'Belum ada pembanding';
+
+        document.getElementById('sd-bar-up').style.width = '0%';
+        document.getElementById('sd-bar-same').style.width = '0%';
+        document.getElementById('sd-bar-down').style.width = '0%';
+      }
+
+      // 4. Best & Lowest Subject in Active Semester
+      const activeScores = SUBJECTS.map(s => ({ ...s, val: rec[s.key] })).filter(s => s.val !== null);
+      const maxVal = Math.max(...activeScores.map(s => s.val));
+      const minVal = Math.min(...activeScores.map(s => s.val));
+      const bestSubs = activeScores.filter(s => s.val === maxVal).map(s => s.key).join(', ');
+      const lowSubs = activeScores.filter(s => s.val === minVal).map(s => s.key).join(', ');
+
+      document.getElementById('sd-best-subject').textContent = bestSubs;
+      document.getElementById('sd-best-score').textContent = maxVal;
+      document.getElementById('sd-low-subject').textContent = lowSubs;
+      document.getElementById('sd-low-score').textContent = minVal;
+
+      // 5. Render Student Charts
+      renderStudentCharts(rec, compRec, classStats, activeSem, compareSem);
+
+      // 6. Render Detailed Subject Table
+      document.getElementById('th-sem-active').textContent = `Sem ${activeSem}`;
+      document.getElementById('th-sem-compare').textContent = compareSem ? `Sem ${compareSem}` : 'Pembanding';
+
+      const tbody = document.getElementById('student-subject-tbody');
+      tbody.innerHTML = SUBJECTS.map(s => {
+        const val = rec[s.key];
+        const compVal = compRec ? compRec[s.key] : null;
+        const cAvg = classStats.subjectStats[s.key].avg;
+
+        if (val === null) {
+          return `
+            <tr class="bg-slate-50/50">
+              <td class="py-3.5 px-4">
+                <div class="font-bold text-slate-600">${s.key}</div>
+                <div class="text-xs text-slate-400">${s.name}</div>
+              </td>
+              <td class="py-3.5 px-4 text-center" colspan="5">
+                <span class="inline-flex items-center px-2.5 py-1 rounded-full text-xs font-medium bg-slate-200/70 text-slate-500">Tidak ada mapel di Semester ${activeSem}</span>
+              </td>
+            </tr>
+          `;
+        }
+
+        let diffHtml = '<span class="text-slate-400">—</span>';
+        if (compRec && compVal !== null) {
+          const d = val - compVal;
+          if (d > 0) diffHtml = `<span class="text-emerald-600 font-bold">+${d}</span>`;
+          else if (d < 0) diffHtml = `<span class="text-rose-600 font-bold">${d}</span>`;
+          else diffHtml = `<span class="text-slate-500 font-medium">0</span>`;
+        }
+
+        const vsClass = val - cAvg;
+        const statusBadge = vsClass >= 0
+          ? `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-50 text-emerald-700 border border-emerald-200/60">Di atas (+${formatDecimal(vsClass, 1)})</span>`
+          : `<span class="inline-flex items-center px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-rose-50 text-rose-700 border border-rose-200/60">Di bawah (${formatDecimal(vsClass, 1)})</span>`;
+
+        return `
+          <tr class="hover:bg-slate-50 transition-colors">
+            <td class="py-3.5 px-4">
+              <div class="font-bold text-slate-800">${s.key}</div>
+              <div class="text-xs text-slate-500">${s.name}</div>
+            </td>
+            <td class="py-3.5 px-4 text-center font-extrabold text-indigo-700 text-base">${val}</td>
+            <td class="py-3.5 px-4 text-center font-medium text-slate-600">${compVal !== null ? compVal : '<span class="text-slate-300">—</span>'}</td>
+            <td class="py-3.5 px-4 text-center">${diffHtml}</td>
+            <td class="py-3.5 px-4 text-center font-medium text-slate-600">${formatDecimal(cAvg, 1)}</td>
+            <td class="py-3.5 px-4 text-center">${statusBadge}</td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    function renderStudentCharts(rec, compRec, classStats, activeSem, compareSem) {
+      const rec3 = getStudentRecord(rec.nama, 3);
+      const rec4 = getStudentRecord(rec.nama, 4);
+      const rec5 = getStudentRecord(rec.nama, 5);
+
+      // 1. Average Score Trend Chart (Sem 3 -> 4 -> 5: Student vs Class Avg)
+      const sAvg3 = rec3 ? Number(getStudentSubjectAvg(rec3).toFixed(2)) : null;
+      const sAvg4 = rec4 ? Number(getStudentSubjectAvg(rec4).toFixed(2)) : null;
+      const sAvg5 = rec5 ? Number(getStudentSubjectAvg(rec5).toFixed(2)) : null;
+
+      const cAvg3 = Number(getClassStats(3).avgSubjectPerStudent.toFixed(2));
+      const cAvg4 = Number(getClassStats(4).avgSubjectPerStudent.toFixed(2));
+      const cAvg5 = Number(getClassStats(5).avgSubjectPerStudent.toFixed(2));
+
+      const allAvgVals = [sAvg3, sAvg4, sAvg5, cAvg3, cAvg4, cAvg5].filter(v => v !== null);
+      const minY = Math.max(70, Math.floor(Math.min(...allAvgVals) - 2));
+      const maxY = Math.min(100, Math.ceil(Math.max(...allAvgVals) + 2));
+
+      const ctxAvg = document.getElementById('studentAvgTrendChart').getContext('2d');
+      const avgGradient = ctxAvg.createLinearGradient(0, 0, 0, 260);
+      avgGradient.addColorStop(0, 'rgba(79, 70, 229, 0.22)');
+      avgGradient.addColorStop(1, 'rgba(79, 70, 229, 0.01)');
+
+      if (studentAvgTrendChart) studentAvgTrendChart.destroy();
+      studentAvgTrendChart = new Chart(ctxAvg, {
+        type: 'line',
+        data: {
+          labels: ['Semester 3', 'Semester 4', 'Semester 5'],
+          datasets: [
+            {
+              label: 'Rata-rata Siswa',
+              data: [sAvg3, sAvg4, sAvg5],
+              borderColor: '#4f46e5',
+              backgroundColor: avgGradient,
+              borderWidth: 3,
+              pointBackgroundColor: '#ffffff',
+              pointBorderColor: '#4f46e5',
+              pointBorderWidth: 3,
+              pointRadius: 6,
+              pointHoverRadius: 8,
+              fill: true,
+              tension: 0.3
+            },
+            {
+              label: 'Rata-rata Kelas',
+              data: [cAvg3, cAvg4, cAvg5],
+              borderColor: '#10b981',
+              backgroundColor: 'transparent',
+              borderWidth: 2.5,
+              borderDash: [6, 4],
+              pointBackgroundColor: '#ffffff',
+              pointBorderColor: '#10b981',
+              pointBorderWidth: 2,
+              pointRadius: 4,
+              pointHoverRadius: 6,
+              fill: false,
+              tension: 0.3
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
+          plugins: {
+            legend: {
+              position: 'top',
+              labels: { usePointStyle: true, boxWidth: 8, font: { family: 'Inter', size: 11 } }
+            },
+            tooltip: {
+              backgroundColor: '#1e293b',
+              padding: 10,
+              cornerRadius: 8,
+              callbacks: {
+                label: (ctx) => `${ctx.dataset.label}: ${Number(ctx.raw).toFixed(2).replace('.', ',')}`
+              }
+            }
+          },
+          scales: {
+            y: {
+              min: minY,
+              max: maxY,
+              grid: { color: '#f1f5f9' },
+              ticks: { font: { family: 'Inter', size: 11 } }
+            },
+            x: {
+              grid: { display: false },
+              ticks: { font: { family: 'Inter', size: 12, weight: '600' } }
+            }
+          }
+        }
+      });
+
+      // 2. Rank Trend Chart (Sem 3 -> 4 -> 5, Inverted Y)
+      const r3 = rec3?.RANK ?? null;
+      const r4 = rec4?.RANK ?? null;
+      const r5 = rec5?.RANK ?? null;
+
+      const ctxRank = document.getElementById('studentRankChart').getContext('2d');
+      if (studentRankChart) studentRankChart.destroy();
+      studentRankChart = new Chart(ctxRank, {
+        type: 'line',
+        data: {
+          labels: ['Semester 3', 'Semester 4', 'Semester 5'],
+          datasets: [{
+            label: 'Peringkat',
+            data: [r3, r4, r5],
+            borderColor: '#4f46e5',
+            backgroundColor: 'rgba(79, 70, 229, 0.1)',
+            borderWidth: 3,
+            pointBackgroundColor: '#ffffff',
+            pointBorderColor: '#4f46e5',
+            pointBorderWidth: 3,
+            pointRadius: 6,
+            fill: true,
+            tension: 0.25
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: '#1e293b',
+              callbacks: { label: (ctx) => `Peringkat #${ctx.raw}` }
+            }
+          },
+          scales: {
+            y: {
+              reverse: true,
+              min: 1,
+              max: 34,
+              grid: { color: '#f1f5f9' },
+              ticks: { stepSize: 5, callback: (v) => `#${v}`, font: { family: 'Inter', size: 11 } }
+            },
+            x: { grid: { display: false }, ticks: { font: { family: 'Inter', size: 12, weight: '600' } } }
+          }
+        }
+      });
+
+      // 2. Subject Comparison Chart (Bar or Radar)
+      const activeSubjects = SUBJECTS.filter(s => rec[s.key] !== null);
+      const labels = activeSubjects.map(s => s.key);
+      const studentVals = activeSubjects.map(s => rec[s.key]);
+      const classVals = activeSubjects.map(s => Number(classStats.subjectStats[s.key].avg.toFixed(1)));
+
+      const datasets = [
+        {
+          label: `Siswa (Sem ${activeSem})`,
+          data: studentVals,
+          backgroundColor: studentChartType === 'radar' ? 'rgba(79, 70, 229, 0.25)' : '#4f46e5',
+          borderColor: '#4f46e5',
+          borderWidth: 2,
+          borderRadius: 5
+        },
+        {
+          label: `Rata-rata Kelas (Sem ${activeSem})`,
+          data: classVals,
+          backgroundColor: studentChartType === 'radar' ? 'rgba(16, 185, 129, 0.15)' : '#10b981',
+          borderColor: '#10b981',
+          borderWidth: 2,
+          borderRadius: 5
+        }
+      ];
+
+      if (compRec) {
+        const compVals = activeSubjects.map(s => compRec[s.key]);
+        datasets.push({
+          label: `Pembanding (Sem ${compareSem})`,
+          data: compVals,
+          backgroundColor: studentChartType === 'radar' ? 'rgba(148, 163, 184, 0.15)' : '#cbd5e1',
+          borderColor: '#94a3b8',
+          borderWidth: 2,
+          borderRadius: 5
+        });
+      }
+
+      const ctxSub = document.getElementById('studentSubjectChart').getContext('2d');
+      if (studentSubjectChart) studentSubjectChart.destroy();
+      studentSubjectChart = new Chart(ctxSub, {
+        type: studentChartType,
+        data: { labels, datasets },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { position: 'top', labels: { usePointStyle: true, boxWidth: 8, font: { family: 'Inter', size: 11 } } },
+            tooltip: { backgroundColor: '#1e293b', padding: 10, cornerRadius: 8 }
+          },
+          scales: studentChartType === 'bar' ? {
+            y: { min: 70, max: 100, grid: { color: '#f1f5f9' } },
+            x: { grid: { display: false }, ticks: { font: { family: 'Inter', size: 11, weight: '600' } } }
+          } : {
+            r: { min: 70, max: 100, ticks: { stepSize: 10, backdropColor: 'transparent' } }
+          }
+        }
+      });
+    }
+
+    // 9. RENDER VIEW 3: ANALISIS MATA PELAJARAN
+    function renderSubjectsView() {
+      const stats = getClassStats(globalSemester);
+      document.getElementById('subjects-view-subtitle').textContent = `Nilai tertinggi, terendah, rata-rata, dan peraih nilai terbaik pada Semester ${globalSemester}`;
+      document.getElementById('subjects-active-badge').innerHTML = `<i data-lucide="layers" class="w-3.5 h-3.5"></i><span>${stats.activeSubjectsCount} Mapel Aktif</span>`;
+
+      const grid = document.getElementById('subjects-grid');
+      grid.innerHTML = SUBJECTS.map(s => {
+        const st = stats.subjectStats[s.key];
+        if (!st.active) {
+          return `
+            <div class="bg-slate-50 rounded-xl p-5 border border-dashed border-slate-300 flex flex-col justify-between opacity-75">
+              <div>
+                <div class="flex items-center justify-between mb-1">
+                  <span class="text-base font-bold text-slate-600">${s.key}</span>
+                  <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-200 text-slate-500">Non-aktif</span>
+                </div>
+                <p class="text-xs text-slate-500">${s.name}</p>
+              </div>
+              <p class="mt-4 text-xs text-slate-400 italic">Mata pelajaran ini tidak diajarkan pada Semester ${globalSemester}.</p>
+            </div>
+          `;
+        }
+
+        const topList = st.topStudents.slice(0, 3).map(n =>
+          `<button onclick="openStudentDetail('${n.replace(/'/g, "\\'")}')" class="text-left text-xs font-semibold text-indigo-600 hover:underline block truncate">${n}</button>`
+        ).join('');
+        const moreCount = st.topStudents.length > 3 ? `<span class="text-[11px] text-slate-400">+${st.topStudents.length - 3} siswa lainnya</span>` : '';
+
+        return `
+          <div class="bg-white rounded-xl p-5 border border-slate-200/80 shadow-sm hover:shadow-md transition-shadow flex flex-col justify-between">
+            <div>
+              <div class="flex items-center justify-between mb-1">
+                <span class="text-base font-extrabold text-slate-800">${s.key}</span>
+                <span class="text-xs font-bold px-2.5 py-1 rounded-lg bg-indigo-50 text-indigo-700">Rata-rata: ${formatDecimal(st.avg, 1)}</span>
+              </div>
+              <p class="text-xs text-slate-500 mb-4">${s.name}</p>
+
+              <div class="grid grid-cols-2 gap-2.5 mb-4">
+                <div class="bg-emerald-50/70 rounded-xl p-2.5 border border-emerald-100">
+                  <span class="text-[10px] font-semibold uppercase text-emerald-700 block">Tertinggi</span>
+                  <span class="text-lg font-extrabold text-emerald-700">${st.max}</span>
+                </div>
+                <div class="bg-rose-50/70 rounded-xl p-2.5 border border-rose-100">
+                  <span class="text-[10px] font-semibold uppercase text-rose-700 block">Terendah</span>
+                  <span class="text-lg font-extrabold text-rose-700">${st.min}</span>
+                </div>
+              </div>
+            </div>
+
+            <div class="pt-3 border-t border-slate-100">
+              <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400 block mb-1.5">Peraih Nilai Tertinggi (${st.max})</span>
+              <div class="space-y-0.5">${topList}${moreCount}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+      lucide.createIcons();
+    }
+
+    // 10. INITIALIZATION
+    window.onload = function () {
+      populateStudentDropdown();
+      setupQuickSearch();
+      setGlobalSemester(5);
+      lucide.createIcons();
+    };
+  </script>
+</body>
+</html>
